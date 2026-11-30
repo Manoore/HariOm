@@ -488,7 +488,7 @@ async def send_push_notification(user_id: str, title: str, body: str, data: dict
                 icon="/temple-logo.png",
             ),
             fcm_options=fcm_messaging.WebpushFCMOptions(
-                link=os.environ.get("FRONTEND_URL", "https://divine-104d4.web.app")
+                link=os.environ.get("FRONTEND_URL", "http://localhost:3000")
             )
         )
         

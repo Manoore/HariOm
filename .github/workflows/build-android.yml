@@ -36,6 +36,8 @@ jobs:
 
       - name: Build web app
         working-directory: frontend
+        env:
+          REACT_APP_BACKEND_URL: ${{ vars.BACKEND_URL }}
         run: CI=false npm run build
 
       - name: Create Capacitor config
