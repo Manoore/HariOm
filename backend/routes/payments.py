@@ -171,9 +171,12 @@ async def create_razorpay_order(data: RazorpayOrderRequest, user: dict = Depends
             "amount": data.amount,
             "currency": data.currency,
             "payment_capture": 1,
+            # Client metadata is kept under "meta_*" keys so it can never pose as a
+            # server-created order (wallet top-up, booking, class) during verification.
             "notes": {
+                **{f"meta_{k}"[:40]: str(v)[:200] for k, v in list((data.metadata or {}).items())[:10]},
+                "type": "generic",
                 "user_id": str(user["_id"]),
-                **(data.metadata or {})
             }
         }
         

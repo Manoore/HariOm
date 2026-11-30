@@ -371,24 +371,15 @@ async def confirm_booking_payment(booking_id: str, request: Request, user: dict 
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
     
-    # Verify Razorpay payment
-    try:
-        rz_creds = await get_razorpay_credentials()
-        rz_client = razorpay.Client(auth=(rz_creds["key_id"], rz_creds["key_secret"]))
-        payment = rz_client.payment.fetch(payment_id)
-        if payment.get("status") not in ("captured", "authorized"):
-            raise HTTPException(status_code=400, detail="Payment not verified")
-        # Auto-capture if only authorized
-        if payment.get("status") == "authorized":
-            try:
-                rz_client.payment.capture(payment_id, payment.get("amount"))
-            except Exception:
-                pass
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Payment verification failed: {str(e)}")
-    
+    if booking.get("status") == "confirmed" and booking.get("payment_id"):
+        return {"message": "Booking already confirmed", "booking_id": booking_id}
+
+    from services.razorpay_verify import verify_razorpay_payment
+    await verify_razorpay_payment(
+        payment_id, user_id=str(user["_id"]), purpose="puja_booking",
+        expected_notes={"booking_id": booking_id},
+    )
+
     # Update booking to confirmed
     await bookings_collection.update_one(
         {"_id": booking_oid},

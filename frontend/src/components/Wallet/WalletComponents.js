@@ -231,6 +231,8 @@ export function RechargeModal({ isOpen, onClose, onSuccess }) {
               onError={(err) => toast.error(err)}
               description="Wallet Recharge"
               metadata={{ type: 'wallet_recharge' }}
+              razorpayOrderId={paymentData?.razorpay_order_id}
+              razorpayKey={paymentData?.razorpay_key}
             />
           )}
         </motion.div>

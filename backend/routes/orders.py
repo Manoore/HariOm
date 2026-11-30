@@ -168,7 +168,7 @@ async def create_checkout(data: CheckoutData, user: dict = Depends(get_current_u
     order_id = str(result.inserted_id)
     
     # Get frontend URL for redirect
-    frontend_url = os.environ.get("FRONTEND_URL", "https://divine-104d4.web.app")
+    frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:3000")
     
     # Create Stripe checkout session
     try:
@@ -288,12 +288,9 @@ async def stripe_webhook(request: Request):
     webhook_secret = os.environ.get("STRIPE_WEBHOOK_SECRET")
     
     try:
-        if webhook_secret:
-            event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
-        else:
-            # For testing without webhook signature
-            import json
-            event = json.loads(payload)
+        if not webhook_secret:
+            raise HTTPException(status_code=503, detail="Webhook not configured")
+        event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid payload")
     except stripe.error.SignatureVerificationError:

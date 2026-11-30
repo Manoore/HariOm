@@ -13,8 +13,19 @@ from auth import get_current_user
 router = APIRouter(prefix="/api", tags=["Uploads"])
 
 # Create uploads directory - use relative path that works in both local and Docker
-UPLOADS_DIR = Path(__file__).parent.parent / "uploads"
+# On Render, point UPLOADS_DIR at a persistent disk mount (the container filesystem is wiped on every deploy).
+UPLOADS_DIR = Path(os.environ.get("UPLOADS_DIR") or Path(__file__).parent.parent / "uploads")
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+
+# The stored extension comes from the checked content type, never from the user's
+# filename, so nobody can upload e.g. "x.html" and have it served from our domain.
+EXT_BY_TYPE = {
+    "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp",
+    "application/pdf": "pdf",
+    "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov",
+    "video/x-msvideo": "avi", "video/mpeg": "mpeg",
+}
+TYPE_BY_EXT = {ext: ctype for ctype, ext in EXT_BY_TYPE.items()}
 
 def get_base_url(request: Request) -> str:
     """Get the base URL from the request, handling proxies and env vars"""
@@ -47,7 +58,7 @@ async def upload_image(
     if len(contents) > 5 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File too large. Maximum size is 5MB.")
     
-    ext = file.filename.split('.')[-1] if '.' in file.filename else 'jpg'
+    ext = EXT_BY_TYPE[file.content_type]
     unique_filename = f"{uuid.uuid4()}.{ext}"
     file_path = UPLOADS_DIR / unique_filename
     
@@ -77,7 +88,7 @@ async def upload_document(
     if len(contents) > 10 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File too large. Maximum size is 10MB.")
     
-    ext = file.filename.split('.')[-1] if '.' in file.filename else 'pdf'
+    ext = EXT_BY_TYPE[file.content_type]
     unique_filename = f"doc_{uuid.uuid4()}.{ext}"
     file_path = UPLOADS_DIR / unique_filename
     
@@ -104,7 +115,7 @@ async def upload_video(
     if len(contents) > 50 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File too large. Maximum size is 50MB.")
     
-    ext = file.filename.split('.')[-1] if '.' in file.filename else 'mp4'
+    ext = EXT_BY_TYPE[file.content_type]
     unique_filename = f"video_{uuid.uuid4()}.{ext}"
     file_path = UPLOADS_DIR / unique_filename
     
@@ -119,7 +130,14 @@ async def upload_video(
 @router.get("/uploads/{filename}")
 async def get_uploaded_file(filename: str):
     """Serve uploaded files"""
-    file_path = UPLOADS_DIR / filename
-    if not file_path.exists():
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    if "/" in filename or "\\" in filename or ".." in filename or ext not in TYPE_BY_EXT:
         raise HTTPException(status_code=404, detail="File not found")
-    return FileResponse(file_path)
+    file_path = UPLOADS_DIR / filename
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(
+        file_path,
+        media_type=TYPE_BY_EXT[ext],
+        headers={"X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox"},
+    )

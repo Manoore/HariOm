@@ -190,18 +190,11 @@ async def enroll_in_class(class_id: str, request: Request, user: dict = Depends(
     
     if data.get("payment_confirmed") and data.get("payment_id"):
         # Verify Razorpay payment before enrollment
-        import razorpay
-        from system_config import get_razorpay_credentials
-        try:
-            rz_creds = await get_razorpay_credentials()
-            rz_client = razorpay.Client(auth=(rz_creds["key_id"], rz_creds["key_secret"]))
-            payment = rz_client.payment.fetch(data["payment_id"])
-            if payment.get("status") != "captured":
-                raise HTTPException(status_code=400, detail="Payment not verified")
-        except HTTPException:
-            raise
-        except Exception as e:
-            raise HTTPException(status_code=400, detail=f"Payment verification failed: {str(e)}")
+        from services.razorpay_verify import verify_razorpay_payment
+        await verify_razorpay_payment(
+            data["payment_id"], user_id=str(user["_id"]), purpose="class_enrollment",
+            expected_notes={"class_id": class_id},
+        )
 
         await priest_classes_collection.update_one(
             {"_id": ObjectId(class_id)},

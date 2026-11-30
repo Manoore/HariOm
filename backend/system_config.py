@@ -12,7 +12,11 @@ import hashlib
 
 # Generate encryption key from a secret (use JWT secret as base)
 def get_encryption_key():
-    secret = os.environ.get("JWT_SECRET", "divine-app-secret-key-2024")
+    secret = os.environ.get("JWT_SECRET", "")
+    if not secret:
+        if os.environ.get("ENVIRONMENT", "development") == "production":
+            raise RuntimeError("JWT_SECRET must be set in production")
+        secret = "dev-only-insecure-jwt-secret"
     # Create a valid Fernet key from the secret
     key = hashlib.sha256(secret.encode()).digest()
     return base64.urlsafe_b64encode(key)

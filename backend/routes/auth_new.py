@@ -12,7 +12,24 @@ from pydantic import BaseModel
 
 from database import users_collection, priests_collection, astrologers_collection, shops_collection, user_notifications_collection
 from models import UserCreate, UserLogin, UserUpdate, UserRole
-from auth import get_password_hash, verify_password, create_access_token, get_current_user
+from auth import (get_password_hash, verify_password, create_access_token, get_current_user,
+                  get_firebase_identity, find_user_for_firebase_identity)
+
+# Roles anyone can pick at signup. Admin roles are only granted by an existing admin.
+SELF_SIGNUP_ROLES = {
+    "devotee": UserRole.DEVOTEE,
+    "priest": UserRole.PRIEST,
+    "astrologer": UserRole.ASTROLOGER,
+    "shop_owner": UserRole.SHOP_OWNER,
+}
+
+def signup_role(requested) -> UserRole:
+    value = requested.value if isinstance(requested, UserRole) else requested
+    if value in (None, ""):
+        return UserRole.DEVOTEE
+    if value not in SELF_SIGNUP_ROLES:
+        raise HTTPException(status_code=400, detail="This role can't be chosen at signup")
+    return SELF_SIGNUP_ROLES[value]
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -45,7 +62,7 @@ async def register(user_data: UserCreate):
         "password_hash": get_password_hash(user_data.password),
         "name": user_data.name,
         "phone": user_data.phone,
-        "role": user_data.role,
+        "role": signup_role(user_data.role),
         "is_verified": False,
         "is_active": True,
         "created_at": datetime.now(timezone.utc)
@@ -197,18 +214,18 @@ class FirebaseRegisterRequest(BaseModel):
     auth_type: Optional[str] = None
 
 @router.post("/firebase-sync")
-async def firebase_sync(data: FirebaseSyncRequest):
-    """Sync Firebase user with backend - create if not exists, return existing if found"""
+async def firebase_sync(data: FirebaseSyncRequest, identity: dict = Depends(get_firebase_identity)):
+    """Sync Firebase user with backend - create if not exists, return existing if found.
+
+    uid, email and phone come from the verified Firebase token, never from the request body.
+    """
     try:
-        # Build query to find existing user
-        query_conditions = [{"firebase_uid": data.firebase_uid}]
-        if data.email:
-            query_conditions.append({"email": data.email})
-        if data.phone:
-            query_conditions.append({"phone": data.phone})
-        
-        # Check if user already exists
-        user = await users_collection.find_one({"$or": query_conditions})
+        if data.firebase_uid != identity["firebase_uid"]:
+            raise HTTPException(status_code=403, detail="Token does not match firebase_uid")
+        data.email = identity.get("email") or (data.email if data.email == identity.get("phone") else None)
+        data.phone = identity.get("phone")
+
+        user = await find_user_for_firebase_identity(identity)
         
         if user:
             # Check if user is active
@@ -251,12 +268,7 @@ async def firebase_sync(data: FirebaseSyncRequest):
             }
         
         # Create new user
-        selected_role = UserRole.DEVOTEE
-        if data.role:
-            try:
-                selected_role = UserRole(data.role)
-            except ValueError:
-                selected_role = UserRole.DEVOTEE
+        selected_role = signup_role(data.role)
         
         user_dict = {
             "firebase_uid": data.firebase_uid,
@@ -353,8 +365,12 @@ async def firebase_sync(data: FirebaseSyncRequest):
         raise HTTPException(status_code=500, detail=f"Firebase sync failed: {str(e)}")
 
 @router.post("/firebase-register")
-async def firebase_register(data: FirebaseRegisterRequest):
+async def firebase_register(data: FirebaseRegisterRequest, identity: dict = Depends(get_firebase_identity)):
     """Register a new user via Firebase authentication"""
+    if data.firebase_uid != identity["firebase_uid"]:
+        raise HTTPException(status_code=403, detail="Token does not match firebase_uid")
+    data.email = identity.get("email")
+    data.phone = identity.get("phone") or data.phone
     # Check if user already exists
     query_conditions = [{"firebase_uid": data.firebase_uid}]
     if data.email:
@@ -364,20 +380,13 @@ async def firebase_register(data: FirebaseRegisterRequest):
     if existing:
         raise HTTPException(status_code=400, detail="User already exists")
     
-    # Map role string to enum
-    role_map = {
-        "devotee": UserRole.DEVOTEE,
-        "priest": UserRole.PRIEST,
-        "astrologer": UserRole.ASTROLOGER,
-        "shop_owner": UserRole.SHOP_OWNER
-    }
     
     user_dict = {
         "firebase_uid": data.firebase_uid,
         "email": data.email,
         "name": data.name,
         "phone": data.phone,
-        "role": role_map.get(data.role, UserRole.DEVOTEE),
+        "role": signup_role(data.role),
         "auth_type": data.auth_type or "email",
         "is_verified": True,
         "is_active": True,

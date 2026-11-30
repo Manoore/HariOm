@@ -1113,6 +1113,8 @@ function ClassesTab({ isDesktop }) {
             <SmartPayment
               amount={paymentModal.price}
               clientSecret={paymentModal.clientSecret}
+              razorpayOrderId={paymentModal.razorpayOrderId}
+              razorpayKey={paymentModal.razorpayKey}
               onSuccess={handlePaymentSuccess}
               onError={handlePaymentError}
               description={`Enrollment: ${paymentModal.className}`}
