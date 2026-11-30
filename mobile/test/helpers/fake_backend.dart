@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -125,6 +127,37 @@ class FakeIdentityGateway implements IdentityGateway {
   Future<AuthIdentity> signInWithGoogle() async {
     calls.add('google');
     return identity;
+  }
+
+  /// Controller for the current phone verification; tests push events.
+  StreamController<PhoneVerificationEvent>? phoneEvents;
+  static const validOtp = '123456';
+
+  static AuthIdentity phoneIdentity(String phone) =>
+      AuthIdentity(uid: 'fb-phone-1', phoneNumber: phone);
+
+  @override
+  Stream<PhoneVerificationEvent> verifyPhone(
+    String phoneE164, {
+    int? resendToken,
+  }) {
+    calls.add(
+      'phone:$phoneE164${resendToken != null ? ':resend=$resendToken' : ''}',
+    );
+    phoneEvents = StreamController<PhoneVerificationEvent>();
+    return phoneEvents!.stream;
+  }
+
+  @override
+  Future<AuthIdentity> confirmSmsCode(
+    String verificationId,
+    String smsCode,
+  ) async {
+    calls.add('otp:$verificationId:$smsCode');
+    if (smsCode != validOtp) {
+      throw FirebaseAuthException(code: 'invalid-verification-code');
+    }
+    return phoneIdentity('+919876543210');
   }
 
   @override

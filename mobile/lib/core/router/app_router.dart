@@ -7,6 +7,7 @@ import '../../features/astrologer/presentation/astrologer_home.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/domain/app_user.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/phone_auth_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/common/presentation/chat_screens.dart';
 import '../../features/common/presentation/notifications_screen.dart';
@@ -55,11 +56,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         return loc == '/splash' ? null : '/splash';
       }
       final user = auth.value;
+      final onLogin = loc == '/login' || loc.startsWith('/login/');
       if (user == null) {
-        return loc == '/login' ? null : '/login';
+        return onLogin ? null : '/login';
       }
       final home = homeFor(user.role);
-      if (loc == '/login' || loc == '/splash') return home;
+      if (onLogin || loc == '/splash') return home;
       // Keep users inside their own role's area.
       for (final prefix in _rolePrefixes) {
         if (loc.startsWith(prefix) && !home.startsWith(prefix)) return home;
@@ -68,7 +70,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: '/login',
+        builder: (_, _) => const LoginScreen(),
+        routes: [
+          GoRoute(
+            path: 'phone',
+            builder: (_, s) => PhoneAuthScreen(
+              args: s.extra is PhoneAuthArgs
+                  ? s.extra! as PhoneAuthArgs
+                  : const PhoneAuthArgs(),
+            ),
+          ),
+        ],
+      ),
 
       // ------------------------------------------------------- devotee
       GoRoute(

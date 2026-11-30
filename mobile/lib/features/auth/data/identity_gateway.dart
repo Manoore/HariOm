@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/config/env.dart';
 import '../domain/app_user.dart';
+import '../domain/phone_verification.dart';
+
+export '../domain/phone_verification.dart';
 
 /// Abstraction over the identity provider so screens and tests do not
 /// depend on Firebase directly.
@@ -17,6 +22,18 @@ abstract class IdentityGateway {
     String displayName,
   );
   Future<AuthIdentity> signInWithGoogle();
+
+  /// Starts SMS verification for [phoneE164]. Pass the [resendToken] from a
+  /// previous [PhoneCodeSentEvent] to resend. The stream closes after a
+  /// terminal event (auto-verified or failed) or when cancelled.
+  Stream<PhoneVerificationEvent> verifyPhone(
+    String phoneE164, {
+    int? resendToken,
+  });
+
+  /// Signs in with the code the user typed.
+  Future<AuthIdentity> confirmSmsCode(String verificationId, String smsCode);
+
   Future<void> sendPasswordReset(String email);
   Future<void> signOut();
 }
@@ -94,6 +111,81 @@ class FirebaseIdentityGateway implements IdentityGateway {
   }
 
   @override
+  Stream<PhoneVerificationEvent> verifyPhone(
+    String phoneE164, {
+    int? resendToken,
+  }) {
+    late final StreamController<PhoneVerificationEvent> controller;
+    var closed = false;
+    void emit(PhoneVerificationEvent e, {bool terminal = false}) {
+      if (closed) return;
+      controller.add(e);
+      if (terminal) {
+        closed = true;
+        controller.close();
+      }
+    }
+
+    controller = StreamController<PhoneVerificationEvent>(
+      onListen: () {
+        _auth
+            .verifyPhoneNumber(
+              phoneNumber: phoneE164,
+              forceResendingToken: resendToken,
+              timeout: const Duration(seconds: 60),
+              // Android only: SMS auto-retrieval / instant verification.
+              verificationCompleted: (credential) async {
+                try {
+                  final cred = await _auth.signInWithCredential(credential);
+                  emit(
+                    PhoneAutoVerifiedEvent(_map(cred.user!)),
+                    terminal: true,
+                  );
+                } on FirebaseAuthException catch (e) {
+                  emit(
+                    PhoneVerificationFailedEvent(e.code, e.message ?? ''),
+                    terminal: true,
+                  );
+                }
+              },
+              verificationFailed: (e) => emit(
+                PhoneVerificationFailedEvent(e.code, e.message ?? ''),
+                terminal: true,
+              ),
+              codeSent: (id, token) => emit(PhoneCodeSentEvent(id, token)),
+              codeAutoRetrievalTimeout: (id) =>
+                  emit(PhoneAutoRetrievalTimeoutEvent(id)),
+            )
+            .catchError((Object e) {
+          emit(
+            PhoneVerificationFailedEvent(
+              e is FirebaseAuthException ? e.code : 'unknown',
+              e is FirebaseAuthException ? (e.message ?? '') : e.toString(),
+            ),
+            terminal: true,
+          );
+        });
+      },
+      onCancel: () => closed = true,
+    );
+    return controller.stream;
+  }
+
+  @override
+  Future<AuthIdentity> confirmSmsCode(
+    String verificationId,
+    String smsCode,
+  ) async {
+    final cred = await _auth.signInWithCredential(
+      PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: smsCode,
+      ),
+    );
+    return _map(cred.user!);
+  }
+
+  @override
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email);
 
@@ -127,7 +219,7 @@ String friendlyAuthError(Object e) {
       case 'network-request-failed':
         return 'Network error. Check your connection.';
       default:
-        return e.message ?? 'Authentication failed.';
+        return phoneErrorMessage(e.code, e.message ?? 'Authentication failed.');
     }
   }
   if (e is GoogleSignInException) {

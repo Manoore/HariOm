@@ -9,7 +9,7 @@ backend in `../backend` and mirrors the React app in `../frontend/src`.
 | State | Riverpod 3 (`flutter_riverpod`) |
 | Navigation | `go_router` with redirects based on the user's role |
 | HTTP | `dio` with an auth interceptor that sends `Authorization: Bearer <Firebase ID token>` and refreshes the token once on a 401 |
-| Auth | Firebase Auth: email/password and Google (`firebase_auth`, `google_sign_in`) |
+| Auth | Firebase Auth: email/password, Google and phone OTP (`firebase_auth`, `google_sign_in`) |
 | Push | FCM (`firebase_messaging`), plus `flutter_local_notifications` for alerts while the app is in the foreground |
 | Payments | Razorpay (`razorpay_flutter`) |
 | Video | 100ms (`hmssdk_flutter`) |
@@ -74,6 +74,30 @@ You can also put the values in a file with
      on *Push Notifications* and *Background Modes → Remote notifications*
      in Xcode.
    - On Android it works out of the box (channel `divine_default`).
+7. Phone OTP sign-in:
+   - Firebase → Authentication → Sign-in method → turn on **Phone**.
+   - **Android:** register the SHA-1 **and** SHA-256 of every keystore that
+     signs the app (debug, release and the Play App Signing key) in Firebase
+     → Project settings → Android app. Firebase checks the app with Play
+     Integrity; without the fingerprints, verification fails with
+     `app-not-authorized` / `missing-client-identifier`. Make sure the
+     *Play Integrity API* is enabled in the linked Google Cloud project.
+     When Play Integrity is unavailable (e.g. an emulator without Play
+     services), Firebase falls back to a reCAPTCHA page in a browser tab.
+   - **iOS:** Firebase verifies the device with a silent APNs push, so the
+     APNs auth key from step 6 is required here as well. As a fallback it
+     shows a reCAPTCHA page, which needs a URL scheme: in Xcode → Runner →
+     Info → URL Types, add the `REVERSED_CLIENT_ID` value from
+     `GoogleService-Info.plist` (the same entry Google sign-in uses — add
+     it once). Without it, the app crashes when the reCAPTCHA fallback
+     starts.
+   - **Testing for free:** add fictional numbers with fixed codes in
+     Firebase → Authentication → Sign-in method → Phone → *Phone numbers for
+     testing* (e.g. `+91 98765 43210` → `123456`). They send no SMS, don't
+     use quota, and work on emulators and simulators.
+   - Real SMS are billed and rate-limited per project (Blaze plan). In
+     production, consider setting an SMS region policy that allows India
+     only (Authentication → Settings → SMS region policy).
 
 The backend verifies the same ID tokens with the Firebase Admin SDK. Its
 service account must belong to the same project.
@@ -84,6 +108,7 @@ service account must belong to the same project.
 |---|---|---|
 | Login sync | `AuthRepository.sync` | `POST /api/auth/firebase-sync` (same body as `AuthContext.js`; `firebase_uid` must match the token) |
 | Sign-up with a role | `AuthRepository.register` | `POST /api/auth/firebase-sync` with `role`, then `PUT /api/users/profile` for the phone number |
+| Phone OTP | `PhoneAuthScreen` → `AuthController.completePhoneSignIn` | `FirebaseAuth.verifyPhoneNumber`, then `POST /api/auth/firebase-sync` with `email` = the phone number (placeholder, as the web does), `phone`, `name`, `auth_type: "phone"`, plus `role` at sign-up |
 | Push token | `FcmPushService` | `POST /api/notifications/register-push-token`, and `DELETE /api/notifications/push-token` on logout |
 | Puja booking | `BookingScreen` | `POST /api/bookings`, then Razorpay, then `POST /api/bookings/{id}/confirm-payment {payment_id}` |
 | Shop checkout | `CheckoutScreen` | `POST /api/checkout`, then Razorpay, then `POST /api/razorpay/verify` |
@@ -151,6 +176,10 @@ routes and bodies sent. They cover:
 
 - **Login:** email login (Bearer token, sync, role routing), validation,
   sign-up with a role, and a failed sync (shows an error, signs out).
+- **Phone OTP:** +91 default, typed code → sync body and role routing;
+  sign-up with name and role; resend only after the cooldown (with the
+  resend token); Android auto-retrieval; name required at sign-up; invalid
+  number; wrong code and Firebase failures; E.164 normalisation.
 - **Devotee:** the priest list, and booking → Razorpay → confirm-payment.
 - **Priest:** accepting a booking.
 - **Astrologer:** going online.
@@ -196,8 +225,9 @@ strings, background modes and the UPI app query schemes are already in
 ## What's done and what's stubbed
 
 **Done**
-- Login: email/password, Google, sign-up with a role, password reset,
-  routing by role, logout.
+- Login: email/password, Google and phone OTP (India +91 by default; Android
+  SMS auto-retrieval; resend after a 30 s cooldown), sign-up with a role
+  for every method, password reset, routing by role, logout.
 - Language picker for all 10 languages, profile editing.
 - Notifications list (mark read and mark all read) and an unread badge.
 - Chat list and rooms (REST polling every 5 s).
@@ -230,8 +260,6 @@ strings, background modes and the UPI app query schemes are already in
   Until then, priests get a clear message and students fall back to the
   class's meeting link.
 - Real-time chat over WebSocket (see below); the app polls REST instead.
-- Phone/OTP login. The web has it; the mobile app does email and Google
-  only.
 - Kundali, birth chart and kundali matching; full scripture reader (sections
   and verses); spiritual feed and posts; live streams; video and audio
   libraries; temple detail pages; product reviews.

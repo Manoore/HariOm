@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
@@ -7,6 +8,7 @@ import '../../../core/widgets/common.dart';
 import '../application/auth_controller.dart';
 import '../data/identity_gateway.dart';
 import '../domain/app_user.dart';
+import 'phone_auth_screen.dart';
 
 /// Email/password + Google sign-in and sign-up, mirroring
 /// `frontend/src/pages/AuthScreen.js`. On success the router sends the user
@@ -59,6 +61,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         .read(authControllerProvider.notifier)
         .signInWithGoogle(role: _isRegister ? _role : null);
     _showErrorIfAny();
+  }
+
+  /// Phone OTP. At sign-up the chosen role and typed name go with it, like
+  /// the other sign-in methods.
+  void _openPhoneAuth() {
+    if (_isRegister && _name.text.trim().isEmpty) {
+      showSnack(context, 'Please enter your name', error: true);
+      return;
+    }
+    context.push(
+      '/login/phone',
+      extra: PhoneAuthArgs(
+        isRegister: _isRegister,
+        role: _isRegister ? _role : null,
+        name: _isRegister ? _name.text.trim() : null,
+      ),
+    );
   }
 
   void _showErrorIfAny() {
@@ -267,6 +286,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         context.tr(
                           'auth.loginWithGoogle',
                           'Continue with Google',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      key: const Key('phone_button'),
+                      onPressed: loading ? null : _openPhoneAuth,
+                      icon: const Icon(
+                        Icons.phone_android,
+                        color: AppColors.saffronDark,
+                      ),
+                      label: Text(
+                        context.tr(
+                          'auth.loginWithPhone',
+                          'Continue with Phone (OTP)',
                         ),
                       ),
                     ),

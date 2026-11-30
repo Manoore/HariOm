@@ -70,6 +70,31 @@ class AuthController extends AsyncNotifier<AppUser?> {
     _afterLogin();
   }
 
+  /// Finishes a phone-OTP sign-in once Firebase has verified the number
+  /// (typed code or Android auto-retrieval). Syncs like `verifyOTPAndSignIn`
+  /// in `AuthContext.js`: phone as the email placeholder, `auth_type:
+  /// "phone"`, and [name]/[role] when signing up.
+  Future<void> completePhoneSignIn(
+    AuthIdentity identity, {
+    UserRole? role,
+    String? name,
+  }) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() {
+      final named = (name != null && name.trim().isNotEmpty)
+          ? AuthIdentity(
+              uid: identity.uid,
+              email: identity.email,
+              displayName: name.trim(),
+              photoUrl: identity.photoUrl,
+              phoneNumber: identity.phoneNumber,
+            )
+          : identity;
+      return _repo.sync(named, role: role);
+    });
+    _afterLogin();
+  }
+
   Future<void> sendPasswordReset(String email) =>
       _identity.sendPasswordReset(email.trim());
 
