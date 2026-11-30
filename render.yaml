@@ -8,18 +8,14 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     region: singapore          # closest Render region to India
-    plan: starter              # needed for the persistent disk below; "free" works but loses uploads on every deploy and sleeps when idle
+    plan: free                 # uploads live in MongoDB (GridFS), so no disk is needed; free services sleep after 15 min idle
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: uploads
-      mountPath: /var/data/uploads
-      sizeGB: 5
     envVars:
       - key: ENVIRONMENT
         value: production
-      - key: UPLOADS_DIR
-        value: /var/data/uploads
+      - key: MAX_VIDEO_MB           # upload limit; the free Atlas cluster is 512 MB in total
+        value: "20"
       - key: JWT_SECRET
         generateValue: true
       - key: MONGO_URL              # MongoDB Atlas connection string

@@ -19,7 +19,7 @@ No secrets live in git. Copy `backend/.env.example` and `frontend/.env.example` 
 ## 2. Backend on Render
 
 1. Render dashboard → **New → Blueprint** → connect the `Manoore/HariOm` GitHub repo.
-2. Render reads `render.yaml` and creates `hariom-backend` (Docker, Singapore region, `starter` plan with a 5 GB disk for uploads).
+2. Render reads `render.yaml` and creates `hariom-backend` (Docker, Singapore region, **free** plan). Uploaded photos, documents and videos are stored in MongoDB (GridFS), so nothing is lost when the free server restarts.
 3. It asks for every value marked `sync: false`. Fill in at least:
    - `MONGO_URL`: from step 1
    - `CORS_ORIGINS`: your Vercel URL, e.g. `https://hariom.vercel.app` (add your custom domain later, comma-separated)
@@ -31,7 +31,11 @@ No secrets live in git. Copy `backend/.env.example` and `frontend/.env.example` 
    - `JWT_SECRET` is generated automatically.
 4. Deploy. Check `https://<your-service>.onrender.com/api/health` returns `{"status":"healthy"}`.
 
-> Free plan: change `plan: starter` to `plan: free` and remove the `disk:` block in `render.yaml`. The service will sleep after 15 min idle (about a 1-minute cold start) and **uploaded files are lost on every deploy**. Use `starter` once real users upload photos or documents, or move uploads to object storage (Cloudinary / S3 / Cloudflare R2).
+> **About the free plan**
+> - The server sleeps after 15 minutes without traffic; the next request takes about a minute to wake it. Class reminders and other scheduled jobs don't run while it sleeps.
+> - To keep it awake for free, point a free uptime monitor (e.g. UptimeRobot or cron-job.org) at `https://<your-service>.onrender.com/api/health` every 10 minutes. Render's free plan includes 750 hours a month, enough for one service running all month.
+> - Storage: the free Atlas cluster holds 512 MB in total, shared by app data and uploads. Videos are capped at `MAX_VIDEO_MB` (20 MB). Watch usage in Atlas; when it gets close, move uploads to Cloudinary or upgrade Atlas.
+> - Upgrading later: set `plan: starter` (about $7/month) to stop the sleeping. No code changes needed.
 
 ## 3. Web app on Vercel
 
