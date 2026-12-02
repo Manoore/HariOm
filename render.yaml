@@ -22,11 +22,11 @@ services:
         sync: false
       - key: DB_NAME
         value: divine_app
-      - key: CORS_ORIGINS           # e.g. https://hariom.vercel.app,https://www.yourdomain.com
+      - key: CORS_ORIGINS           # e.g. https://divine-104d4.web.app,https://divine-104d4.firebaseapp.com
         sync: false
-      - key: CORS_ORIGIN_REGEX      # optional, allows Vercel preview deploys, e.g. https://hariom-.*\.vercel\.app
+      - key: CORS_ORIGIN_REGEX      # optional, allows Firebase Hosting preview channels, e.g. https://divine-104d4--[a-z0-9-]+\.web\.app
         sync: false
-      - key: FRONTEND_URL           # e.g. https://hariom.vercel.app
+      - key: FRONTEND_URL           # e.g. https://divine-104d4.web.app
         sync: false
       - key: BACKEND_URL            # e.g. https://hariom-backend.onrender.com
         sync: false
