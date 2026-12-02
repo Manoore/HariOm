@@ -215,6 +215,53 @@ paths. `flutter test --no-pub` and `flutter analyze --no-pub` work from any
 path once dependencies are resolved. SwiftPM is disabled in `pubspec.yaml`,
 so iOS uses CocoaPods, which the 100ms and Razorpay plugins ship.
 
+## Releasing (Firebase App Distribution → stores)
+
+Hosting plan for the whole project: web on **Firebase Hosting**, phone apps
+via **Firebase App Distribution** for testers, API on **Render**, database on
+**Atlas** (see `../DEPLOYMENT_GUIDE.md`). App Distribution sends builds to
+testers by email; public release still goes through Google Play and the App
+Store.
+
+One-time:
+
+1. Run `flutterfire configure` (see "Firebase setup") so the Android/iOS apps
+   exist in project `divine-104d4`.
+2. Firebase console → **App Distribution** → Get started, then Testers &
+   Groups → create a group `internal` and add tester emails.
+3. Note the Android **App ID** (Project settings → Your apps, looks like
+   `1:123456789:android:abc123`).
+
+### Android
+
+```powershell
+flutter build apk --release --dart-define=API_BASE_URL=https://<your-render-service>.onrender.com
+firebase appdistribution:distribute build\app\outputs\flutter-apk\app-release.apk --app <ANDROID_APP_ID> --groups internal --release-notes "What changed"
+```
+
+Testers get an email, install the *Firebase App Tester* app once, then
+install HariOm from it. The release build is minified (R8); keep rules for
+Razorpay and 100ms are in `android/app/proguard-rules.pro`.
+
+Release builds are signed with the **debug key** for now, which is fine for
+App Distribution. Before Google Play: create an upload keystore
+(`keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`),
+add `android/key.properties` (both are git-ignored), switch
+`signingConfig` in `android/app/build.gradle.kts` to it, add the upload
+key's SHA-1/SHA-256 to Firebase, then upload an App Bundle
+(`flutter build appbundle`) to the Play Console (one-time $25).
+
+### iOS
+
+Needs a Mac with Xcode and an Apple Developer account ($99/year).
+
+- **App Distribution:** register testers' device UDIDs in the Apple
+  developer portal, create an *Ad Hoc* provisioning profile, then
+  `flutter build ipa --export-method ad-hoc --dart-define=API_BASE_URL=...`
+  and `firebase appdistribution:distribute build/ios/ipa/*.ipa --app <IOS_APP_ID> --groups internal`.
+- **TestFlight / App Store** (no UDIDs needed): `flutter build ipa` and
+  upload with Xcode → Organizer or Transporter.
+
 ## iOS
 
 You need a Mac to build. Run `cd ios && pod install`, and set the deployment
