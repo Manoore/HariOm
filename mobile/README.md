@@ -51,8 +51,8 @@ You can also put the values in a file with
 2. In `mobile/`, run `flutterfire configure`. Pick the **same Firebase
    project as the web app** (the one in `REACT_APP_FIREBASE_PROJECT_ID`) so
    accounts are shared. Select the android and ios platforms.
-   - The Android package is `com.hariom.divine.hariom_app`.
-   - The iOS bundle id is `com.hariom.divine.hariomApp`.
+   - The Android package (applicationId) is `com.divineapp.hariom`. It is permanent once uploaded to Google Play.
+   - The iOS bundle id is `com.divineapp.hariom`.
 
    This writes `android/app/google-services.json` and
    `ios/Runner/GoogleService-Info.plist`. Do not commit them.
