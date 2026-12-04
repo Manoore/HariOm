@@ -10,9 +10,10 @@ from typing import Optional, Dict, Any
 from database import (
     system_settings_collection, user_wallets_collection, 
     wallet_transactions_collection, consultation_calls_collection,
-    astrologer_profiles_collection, users_collection
+    astrologer_profiles_collection, users_collection, astrologers_collection
 )
 from bson import ObjectId
+from pymongo import ReturnDocument
 
 # Note: 100ms credentials are now fetched dynamically from system_config
 # to allow admin to update them without code changes
@@ -87,35 +88,38 @@ async def get_user_wallet(user_id: str) -> Dict[str, Any]:
     }
 
 async def add_wallet_balance(user_id: str, amount: float, payment_id: str, payment_method: str) -> Dict[str, Any]:
-    """Add balance to user wallet after successful payment"""
-    wallet = await get_user_wallet(user_id)
-    
-    new_balance = wallet["balance"] + amount
-    
-    await user_wallets_collection.update_one(
-        {"user_id": user_id},
+    """Add balance to user wallet after successful payment.
+
+    Safe to call again for the same payment: the credit and the record of
+    which payment it came from are one atomic update on the wallet.
+    """
+    await get_user_wallet(user_id)  # makes sure the wallet exists
+
+    credited = await user_wallets_collection.find_one_and_update(
+        {"user_id": user_id, "credited_payments": {"$ne": payment_id}},
         {
-            "$set": {
-                "balance": new_balance,
-                "updated_at": datetime.now(timezone.utc)
-            },
-            "$inc": {"total_recharged": amount}
-        }
+            "$inc": {"balance": amount, "total_recharged": amount},
+            "$set": {"updated_at": datetime.now(timezone.utc)},
+            "$push": {"credited_payments": {"$each": [payment_id], "$slice": -500}},
+        },
+        return_document=ReturnDocument.AFTER,
     )
-    
-    # Record transaction
-    transaction = {
-        "user_id": user_id,
-        "type": "credit",
-        "amount": amount,
-        "balance_after": new_balance,
-        "description": f"Wallet recharge via {payment_method}",
-        "payment_id": payment_id,
-        "payment_method": payment_method,
-        "created_at": datetime.now(timezone.utc)
-    }
-    await wallet_transactions_collection.insert_one(transaction)
-    
+    if credited:
+        await wallet_transactions_collection.update_one(
+            {"payment_id": payment_id, "type": "credit"},
+            {"$setOnInsert": {
+                "user_id": user_id,
+                "type": "credit",
+                "amount": amount,
+                "balance_after": credited.get("balance"),
+                "description": f"Wallet recharge via {payment_method}",
+                "payment_id": payment_id,
+                "payment_method": payment_method,
+                "created_at": datetime.now(timezone.utc),
+            }},
+            upsert=True,
+        )
+
     return await get_user_wallet(user_id)
 
 async def deduct_wallet_balance(user_id: str, amount: float, description: str, call_id: str = None) -> Dict[str, Any]:
@@ -298,10 +302,43 @@ async def end_100ms_room(room_id: str, reason: str = "Call ended") -> bool:
 
 # ===================== ASTROLOGER MANAGEMENT =====================
 
+async def _astrologer_approval(user_id: str) -> Dict[str, str]:
+    """Approval lives on the `astrologers` record (created at sign-up and
+    managed by the admin's approve/reject), not on the call profile."""
+    astro = await astrologers_collection.find_one({"user_id": user_id})
+    if not astro:
+        return {"approval_status": "pending", "rejection_reason": ""}
+    status = astro.get("approval_status") or (
+        "approved" if astro.get("is_verified") else "pending")
+    return {"approval_status": status,
+            "rejection_reason": astro.get("rejection_reason", "")}
+
+
 async def get_astrologer_profile(user_id: str) -> Optional[Dict[str, Any]]:
     """Get astrologer profile"""
     profile = await astrologer_profiles_collection.find_one({"user_id": user_id})
+    if not profile:
+        # Sign-up only creates the `astrologers` record; create the call
+        # profile from it so the dashboard works from the first login.
+        astro = await astrologers_collection.find_one({"user_id": user_id})
+        if not astro:
+            return None
+        await astrologer_profiles_collection.update_one(
+            {"user_id": user_id},
+            {"$setOnInsert": {
+                "user_id": user_id,
+                "rate_per_minute": astro.get("price_per_minute", 10),
+                "specializations": astro.get("specializations", []),
+                "experience_years": astro.get("experience_years", 0),
+                "languages": astro.get("languages", ["Hindi", "English"]),
+                "is_available": False,
+                "created_at": datetime.now(timezone.utc),
+            }},
+            upsert=True,
+        )
+        profile = await astrologer_profiles_collection.find_one({"user_id": user_id})
     if profile:
+        approval = await _astrologer_approval(user_id)
         return {
             "id": str(profile["_id"]),
             "user_id": profile["user_id"],
@@ -310,8 +347,7 @@ async def get_astrologer_profile(user_id: str) -> Optional[Dict[str, Any]]:
             "experience_years": profile.get("experience_years", 0),
             "languages": profile.get("languages", ["Hindi", "English"]),
             "is_available": profile.get("is_available", False),
-            "approval_status": profile.get("approval_status", "pending"),
-            "rejection_reason": profile.get("rejection_reason", ""),
+            **approval,
             "total_consultations": profile.get("total_consultations", 0),
             "total_earnings": profile.get("total_earnings", 0),
             "avg_rating": profile.get("avg_rating", 0),
@@ -341,6 +377,9 @@ async def get_available_astrologers():
     
     astrologers = []
     async for profile in cursor:
+        # Only astrologers an admin has approved are shown to devotees.
+        if (await _astrologer_approval(profile["user_id"]))["approval_status"] != "approved":
+            continue
         user = await users_collection.find_one({"_id": ObjectId(profile["user_id"])})
         if user:
             astrologers.append({

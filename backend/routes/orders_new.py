@@ -549,6 +549,8 @@ async def confirm_payment(order_id: str, user: dict = Depends(get_current_user))
     
     if order.get("payment_status") == "paid":
         return {"message": "Payment already confirmed", "order_id": order_id}
+    if not order.get("razorpay_order_id") or razorpay_order_id != order["razorpay_order_id"]:
+        raise HTTPException(status_code=400, detail="Payment does not belong to this order")
     
     # Verify with Stripe if session exists
     session_id = order.get("stripe_session_id")
@@ -648,8 +650,16 @@ async def verify_razorpay_payment(request: Request, user: dict = Depends(get_cur
         hashlib.sha256
     ).hexdigest()
 
-    if generated_signature != razorpay_signature:
+    if not hmac.compare_digest(generated_signature, str(razorpay_signature)):
         raise HTTPException(status_code=400, detail="Invalid payment signature")
+
+    # Mark paid only if still unpaid, so a double-submit can't reduce stock twice.
+    claim = await orders_collection.update_one(
+        {"_id": ObjectId(order_id), "payment_status": {"$ne": "paid"}},
+        {"$set": {"payment_status": "paid"}}
+    )
+    if claim.modified_count == 0:
+        return {"message": "Payment already confirmed", "order_id": order_id}
 
     # Payment verified — update order
     await orders_collection.update_one(
@@ -721,11 +731,10 @@ async def stripe_webhook(request: Request):
     webhook_secret = os.environ.get("STRIPE_WEBHOOK_SECRET")
 
     try:
-        if webhook_secret:
-            event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
-        else:
-            import json as json_mod
-            event = json_mod.loads(payload)
+        if not webhook_secret:
+            # Without the secret anyone could post a fake "paid" event.
+            raise HTTPException(status_code=503, detail="Webhook not configured")
+        event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid payload")
     except stripe.error.SignatureVerificationError:

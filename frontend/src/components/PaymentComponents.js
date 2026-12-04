@@ -11,21 +11,25 @@ import api from '../lib/api';
 // export function StripePayment({ ... }) { ... }
 
 // Razorpay Payment Component — PRIMARY GATEWAY
-export function RazorpayPayment({ amount, currency = 'INR', onSuccess, onError, description, metadata, userEmail, userName }) {
+export function RazorpayPayment({ amount, currency = 'INR', onSuccess, onError, description, metadata, userEmail, userName, razorpayOrderId, razorpayKey }) {
   const [loading, setLoading] = useState(false);
 
   const handlePayment = async () => {
     setLoading(true);
     try {
-      // Create order on backend
-      const response = await api.post('/api/payments/razorpay/create-order', {
-        amount: Math.round(amount * 100),
-        currency,
-        description,
-        metadata
-      });
-
-      const { order_id, razorpay_key } = response.data;
+      // Paid flows (wallet, bookings, classes) pass the Razorpay order the server
+      // already created, so the amount and purpose are set by the server.
+      let order_id = razorpayOrderId;
+      let razorpay_key = razorpayKey;
+      if (!order_id || !razorpay_key) {
+        const response = await api.post('/api/payments/razorpay/create-order', {
+          amount: Math.round(amount * 100),
+          currency,
+          description,
+          metadata
+        });
+        ({ order_id, razorpay_key } = response.data);
+      }
 
       // Load Razorpay script if not loaded
       if (!window.Razorpay) {
@@ -39,8 +43,7 @@ export function RazorpayPayment({ amount, currency = 'INR', onSuccess, onError, 
       // Open Razorpay checkout
       const options = {
         key: razorpay_key,
-        amount: Math.round(amount * 100),
-        currency,
+        ...(razorpayOrderId ? {} : { amount: Math.round(amount * 100), currency }),
         name: 'Divine App',
         description: description || 'Payment for services',
         order_id,
@@ -138,7 +141,7 @@ export function RazorpayPayment({ amount, currency = 'INR', onSuccess, onError, 
 
 // Smart Payment Component — Uses Razorpay only
 // Stripe support removed from active flow. See comment at top of file.
-export function SmartPayment({ amount, onSuccess, onError, description, metadata, userEmail, userName }) {
+export function SmartPayment({ amount, onSuccess, onError, description, metadata, userEmail, userName, razorpayOrderId, razorpayKey }) {
   return (
     <RazorpayPayment
       amount={amount}
@@ -149,6 +152,8 @@ export function SmartPayment({ amount, onSuccess, onError, description, metadata
       metadata={metadata}
       userEmail={userEmail}
       userName={userName}
+      razorpayOrderId={razorpayOrderId}
+      razorpayKey={razorpayKey}
     />
   );
 }

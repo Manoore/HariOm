@@ -157,7 +157,7 @@ async def create_service_review(booking_id: str, request: Request, user: dict = 
         "provider_type": "priest" if booking.get("priest_id") else "astrologer",
         "service_type": booking.get("service_type", booking.get("puja_type", "General")),
         "rating": data.get("rating", 5),
-        "review_text": data.get("review_text", ""),
+        "review_text": data.get("review_text") or data.get("comment") or "",
         "would_recommend": data.get("would_recommend", True),
         "created_at": datetime.now(timezone.utc)
     }
@@ -484,48 +484,29 @@ async def recharge_wallet(request: Request, user: dict = Depends(get_current_use
     from system_config import get_razorpay_credentials
     from database import payment_transactions_collection
 
+    from services.razorpay_verify import verify_razorpay_payment, mark_payment_fulfilled
+
     data = await request.json()
-    amount = data.get("amount", 0)
     payment_id = data.get("payment_id")
 
-    settings = await get_system_settings()
-    if amount < settings["min_recharge_amount"]:
-        raise HTTPException(status_code=400, detail=f"Minimum recharge amount is ₹{settings['min_recharge_amount']}")
+    # Amount comes from the server-created Razorpay order, never from the request.
+    verified = await verify_razorpay_payment(payment_id, user_id=str(user["_id"]), purpose="wallet_recharge")
+    amount = verified["amount"]
+    rz_order_id = verified["order"]["id"]
 
-    verified = False
-
-    # Verify Razorpay payment
-    if payment_id:
-        try:
-            rz_creds = await get_razorpay_credentials()
-            rz_client = razorpay.Client(auth=(rz_creds["key_id"], rz_creds["key_secret"]))
-            payment = rz_client.payment.fetch(payment_id)
-            if payment.get("status") in ("captured", "authorized"):
-                # Auto-capture if only authorized
-                if payment.get("status") == "authorized":
-                    try:
-                        rz_client.payment.capture(payment_id, payment.get("amount"))
-                    except Exception:
-                        pass
-                verified = True
-        except Exception as e:
-            print(f"Razorpay verification failed: {e}")
-
-    if not verified:
-        raise HTTPException(status_code=400, detail="Payment verification failed. Please contact support.")
-
-    # Update transaction record
     await payment_transactions_collection.update_one(
-        {"user_id": str(user["_id"]), "payment_type": "wallet_recharge", "payment_status": "pending"},
+        {"user_id": str(user["_id"]), "razorpay_order_id": rz_order_id},
         {"$set": {
             "payment_status": "completed",
             "payment_id": payment_id,
             "payment_method": "razorpay",
+            "amount": amount,
             "verified_at": datetime.now(timezone.utc)
         }}
     )
 
     wallet = await add_wallet_balance(str(user["_id"]), amount, payment_id, "razorpay")
+    await mark_payment_fulfilled(payment_id)
     return {"message": "Wallet recharged successfully", "wallet": wallet}
 
 

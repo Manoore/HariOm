@@ -397,6 +397,7 @@ async def get_priest_streams(user: dict = Depends(require_role([UserRole.PRIEST]
             "ended_at": stream.get("ended_at").isoformat() if isinstance(stream.get("ended_at"), datetime) else stream.get("ended_at"),
             "viewer_count": stream.get("viewer_count", 0),
             "max_viewers": stream.get("max_viewers", 0),
+            "youtube_url": stream.get("youtube_url", ""),
             "created_at": stream["created_at"].isoformat() if isinstance(stream["created_at"], datetime) else stream["created_at"]
         })
     return {"streams": streams}
@@ -416,6 +417,9 @@ async def create_stream(request: Request, user: dict = Depends(require_role([Use
         "stream_type": data.get("stream_type", "puja"),  # puja, class, discourse, aarti
         "status": "scheduled",
         "scheduled_at": datetime.fromisoformat(data["scheduled_at"]) if data.get("scheduled_at") else datetime.now(timezone.utc),
+        # The public /api/live-streams list reads these two fields.
+        "scheduled_time": datetime.fromisoformat(data["scheduled_at"]) if data.get("scheduled_at") else datetime.now(timezone.utc),
+        "youtube_url": data.get("youtube_url", ""),
         "viewer_count": 0,
         "max_viewers": 0,
         "created_at": datetime.now(timezone.utc)
@@ -439,7 +443,7 @@ async def update_stream(stream_id: str, request: Request, user: dict = Depends(r
     
     data = await request.json()
     update_data = {k: v for k, v in data.items() if k in [
-        "title", "description", "scheduled_time", "thumbnail"
+        "title", "description", "scheduled_time", "thumbnail", "youtube_url"
     ]}
     
     await priest_streams_collection.update_one(

@@ -103,11 +103,16 @@ async def lifespan(app: FastAPI):
     except Exception:
         pass
 
+# Comma-separated list of allowed web origins, e.g.
+# "https://hariom.vercel.app,https://www.yourdomain.com". Native mobile apps don't need CORS.
+CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
+
 app = FastAPI(title="Divine App API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
+    allow_origin_regex=os.environ.get("CORS_ORIGIN_REGEX") or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -8,7 +8,13 @@ from database import users_collection
 from bson import ObjectId
 import httpx
 
-SECRET_KEY = "divine-app-secret-key-change-in-production"
+import os
+
+SECRET_KEY = os.environ.get("JWT_SECRET", "")
+if not SECRET_KEY:
+    if os.environ.get("ENVIRONMENT", "development") == "production":
+        raise RuntimeError("JWT_SECRET must be set in production")
+    SECRET_KEY = "dev-only-insecure-jwt-secret"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_DAYS = 30
 
@@ -38,38 +44,54 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 async def verify_firebase_token(token: str) -> Optional[dict]:
-    """Verify Firebase ID token and return user info"""
-    try:
-        # Firebase tokens are JWTs - decode without verification to get the uid
-        # In production, you should verify with Firebase Admin SDK
-        # For now, we'll decode and look up the user by firebase_uid
-        import base64
-        import json
-        
-        # Decode the payload (middle part of JWT)
-        parts = token.split('.')
-        if len(parts) != 3:
-            return None
-            
-        # Add padding if needed
-        payload = parts[1]
-        padding = 4 - len(payload) % 4
-        if padding != 4:
-            payload += '=' * padding
-            
-        decoded = base64.urlsafe_b64decode(payload)
-        payload_data = json.loads(decoded)
-        
-        firebase_uid = payload_data.get('user_id') or payload_data.get('sub')
-        email = payload_data.get('email')
-        
-        if not firebase_uid:
-            return None
-            
-        return {"firebase_uid": firebase_uid, "email": email}
-    except Exception as e:
-        print(f"Firebase token verification error: {e}")
+    """Verify a Firebase ID token's signature, audience and expiry with the Firebase Admin SDK.
+
+    Returns the trusted identity, or None if the token is invalid or Firebase Admin isn't configured.
+    Never decode a Firebase token without verifying it: anyone can forge an unsigned one.
+    """
+    import asyncio
+    from services.notification_service import FIREBASE_ADMIN_READY
+    if not FIREBASE_ADMIN_READY:
+        print("Firebase Admin not configured; rejecting Firebase token")
         return None
+    try:
+        from firebase_admin import auth as fb_auth
+        decoded = await asyncio.to_thread(fb_auth.verify_id_token, token)
+    except Exception as e:
+        print(f"Firebase token verification failed: {type(e).__name__}")
+        return None
+    return {
+        "firebase_uid": decoded["uid"],
+        "email": decoded.get("email"),
+        "email_verified": bool(decoded.get("email_verified")),
+        "phone": decoded.get("phone_number"),
+    }
+
+async def find_user_for_firebase_identity(identity: dict) -> Optional[dict]:
+    """Find the app user for a verified Firebase identity.
+
+    Links by email or phone only when Firebase has verified it, so nobody can claim
+    an existing account just by signing up to Firebase with someone else's email.
+    """
+    user = await users_collection.find_one({"firebase_uid": identity["firebase_uid"]})
+    if user:
+        return user
+    candidate = None
+    if identity.get("email") and identity.get("email_verified"):
+        candidate = await users_collection.find_one({"email": identity["email"]})
+    if candidate is None and identity.get("phone"):
+        candidate = await users_collection.find_one({"phone": identity["phone"]})
+    if candidate and candidate.get("firebase_uid") and candidate["firebase_uid"] != identity["firebase_uid"]:
+        # Already linked to a different Firebase account; don't hijack it.
+        return None
+    return candidate
+
+async def get_firebase_identity(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    """Dependency: require a valid Firebase ID token in the Authorization header."""
+    identity = await verify_firebase_token(credentials.credentials)
+    if identity is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Firebase token")
+    return identity
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
     credentials_exception = HTTPException(
@@ -93,15 +115,13 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     # If not our JWT, try Firebase token
     if user is None:
         firebase_data = await verify_firebase_token(token)
-        if firebase_data and firebase_data.get("firebase_uid"):
-            # Look up user by firebase_uid
-            user = await users_collection.find_one({"firebase_uid": firebase_data["firebase_uid"]})
-            if user is None and firebase_data.get("email"):
-                # Try by email as fallback
-                user = await users_collection.find_one({"email": firebase_data["email"]})
+        if firebase_data:
+            user = await find_user_for_firebase_identity(firebase_data)
     
     if user is None:
         raise credentials_exception
+    if not user.get("is_active", True):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is deactivated")
     
     user["id"] = str(user["_id"])
     return user

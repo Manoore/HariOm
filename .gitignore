@@ -650,3 +650,13 @@ credentials.json
 *.pem
 *.key
 .credentials
+
+# Secrets / service accounts — never commit
+*service-account*.json
+gcloud-key*.json
+google-services.json
+GoogleService-Info.plist
+!**/.env.example
+
+# User uploads (served from Render disk)
+backend/uploads/

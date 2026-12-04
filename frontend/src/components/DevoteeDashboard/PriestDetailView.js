@@ -69,6 +69,8 @@ function PriestDetailView({ priest, onBack, isDesktop }) {
           price: res.data.price,
           priceBreakdown: res.data.price_breakdown,
           totalAmount: res.data.price_breakdown?.total || res.data.price,
+          razorpayOrderId: res.data.razorpay_order_id,
+          razorpayKey: res.data.razorpay_key,
         });
       } else {
         toast.success('Booking created successfully!');
@@ -436,6 +438,8 @@ function PriestDetailView({ priest, onBack, isDesktop }) {
             onError={(err) => toast.error(err)}
             description={`Puja Booking: ${paymentModal.serviceName}`}
             metadata={{ type: 'puja_booking', booking_id: paymentModal.bookingId }}
+            razorpayOrderId={paymentModal.razorpayOrderId}
+            razorpayKey={paymentModal.razorpayKey}
           />
         </div>
       </div>
