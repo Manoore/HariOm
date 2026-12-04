@@ -65,6 +65,16 @@ class AuthRepository {
     return user;
   }
 
+  /// `POST /api/auth/login` — the backend's own email/password login, used
+  /// only by the debug "local test accounts" sign-in. Returns its JWT.
+  Future<String> backendLogin(String email, String password) async {
+    final data = await _api.post(
+      '/api/auth/login',
+      body: {'email': email, 'password': password},
+    );
+    return str(asJson(data)['token']);
+  }
+
   /// `GET /api/auth/me`.
   Future<AppUser> me() async =>
       AppUser.fromJson(asJson(await _api.get('/api/auth/me')));

@@ -13,8 +13,23 @@ class Env {
 
   /// Optional Google OAuth *web* client id, needed by google_sign_in on
   /// Android to obtain an ID token that Firebase accepts.
-  static const String googleServerClientId =
-      String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+  );
+
+  /// Debug builds only: show "Local test accounts" on the login screen so
+  /// the backend's seeded priest / astrologer / shop / admin accounts can
+  /// sign in. Ignored in release builds.
+  static const bool devLogin = bool.fromEnvironment('DEV_LOGIN');
+
+  /// Optional, with [devLogin]: the local backend's `DEMO_USER_PASSWORD` and
+  /// `ADMIN_PASSWORD`, so tapping a test account signs straight in.
+  static const String devDemoPassword = String.fromEnvironment(
+    'DEV_DEMO_PASSWORD',
+  );
+  static const String devAdminPassword = String.fromEnvironment(
+    'DEV_ADMIN_PASSWORD',
+  );
 
   static bool get hasApiBaseUrl => apiBaseUrl.trim().isNotEmpty;
 

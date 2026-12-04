@@ -7,11 +7,15 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/common.dart';
 import '../../../shared/models.dart';
+import '../../common/presentation/approval_banner.dart';
 import '../../common/presentation/role_shell.dart';
 import '../data/shop_repository.dart';
 
 final shopDashboardProvider = FutureProvider.autoDispose<Json>(
   (ref) => ref.watch(shopRepositoryProvider).dashboard(),
+);
+final shopProfileProvider = FutureProvider.autoDispose<Json>(
+  (ref) => ref.watch(shopRepositoryProvider).profile(),
 );
 final shopProductsProvider = FutureProvider.autoDispose<List<Product>>(
   (ref) => ref.watch(shopRepositoryProvider).products(),
@@ -73,8 +77,13 @@ class _OverviewTab extends ConsumerWidget {
         final s = asJson(d['stats']);
         final recent = asJsonList(d['recent_orders']);
         return RefreshableList(
-          onRefresh: () => ref.refresh(shopDashboardProvider.future),
+          onRefresh: () {
+            ref.invalidate(shopProfileProvider);
+            return ref.refresh(shopDashboardProvider.future);
+          },
           children: [
+            if (ref.watch(shopProfileProvider).value case final p?)
+              ApprovalBanner(profile: p, what: 'your shop'),
             const SizedBox(height: 12),
             StatGrid(
               children: [
@@ -117,8 +126,10 @@ class _OverviewTab extends ConsumerWidget {
             if (recent.isEmpty) const EmptyState(message: 'No orders yet.'),
             for (final o in recent)
               ListTile(
-                title: Text('#${str(o['order_number'])} · '
-                    '${str(o['customer_name'])}'),
+                title: Text(
+                  '#${str(o['order_number'])} · '
+                  '${str(o['customer_name'])}',
+                ),
                 subtitle: Text(
                   '${integer(o['items_count'])} item(s) · '
                   '${rupees(dbl(o['total']))}',
@@ -213,9 +224,9 @@ class ShopOrdersTab extends ConsumerWidget {
                                   Expanded(
                                     child: Text(
                                       '#${o.orderNumber} · ${o.customerName}',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
                                     ),
                                   ),
                                   StatusChip(o.status),
@@ -353,15 +364,16 @@ class _ProductForm extends ConsumerStatefulWidget {
 
 class _ProductFormState extends ConsumerState<_ProductForm> {
   late final _name = TextEditingController(text: widget.existing?.name);
-  late final _desc =
-      TextEditingController(text: widget.existing?.description);
+  late final _desc = TextEditingController(text: widget.existing?.description);
   late final _price = TextEditingController(
     text: widget.existing?.price.toStringAsFixed(0),
   );
-  late final _category =
-      TextEditingController(text: widget.existing?.category ?? 'puja_items');
-  late final _stock =
-      TextEditingController(text: '${widget.existing?.stock ?? 10}');
+  late final _category = TextEditingController(
+    text: widget.existing?.category ?? 'puja_items',
+  );
+  late final _stock = TextEditingController(
+    text: '${widget.existing?.stock ?? 10}',
+  );
   late final _image = TextEditingController(text: widget.existing?.image);
   bool _saving = false;
 
@@ -377,7 +389,9 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
     if (_name.text.trim().isEmpty) return;
     setState(() => _saving = true);
     final repo = ref.read(shopRepositoryProvider);
-    final images = _image.text.trim().isEmpty ? <String>[] : [_image.text.trim()];
+    final images = _image.text.trim().isEmpty
+        ? <String>[]
+        : [_image.text.trim()];
     final price = double.tryParse(_price.text) ?? 0;
     final stock = int.tryParse(_stock.text) ?? 0;
     final ok = await runWithFeedback(

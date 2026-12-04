@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/api_exception.dart';
 import '../../push/push_service.dart';
 import '../data/auth_repository.dart';
 import '../data/identity_gateway.dart';
+import '../data/local_dev_identity.dart';
 import '../domain/app_user.dart';
 
 /// Overridden in `main.dart` with [FirebaseIdentityGateway] (and with fakes
@@ -14,8 +16,9 @@ final identityGatewayProvider = Provider<IdentityGateway>(
 );
 
 /// Current signed-in backend user, or null when signed out.
-final authControllerProvider =
-    AsyncNotifierProvider<AuthController, AppUser?>(AuthController.new);
+final authControllerProvider = AsyncNotifierProvider<AuthController, AppUser?>(
+  AuthController.new,
+);
 
 class AuthController extends AsyncNotifier<AppUser?> {
   IdentityGateway get _identity => ref.read(identityGatewayProvider);
@@ -25,7 +28,19 @@ class AuthController extends AsyncNotifier<AppUser?> {
   Future<AppUser?> build() async {
     final id = await _identity.restore();
     if (id == null) return null;
-    final user = await _repo.sync(id);
+    final AppUser user;
+    try {
+      user = LocalDevIdentityGateway.isLocal(id)
+          ? await _repo.me()
+          : await _repo.sync(id);
+    } on ApiException catch (e) {
+      // A saved session the backend no longer accepts (expired, account
+      // removed): sign out and show login rather than retrying forever on
+      // the splash screen.
+      if (!e.isUnauthorized) rethrow;
+      await _identity.signOut().catchError((_) {});
+      return null;
+    }
     final push = ref.read(pushServiceProvider);
     unawaited(Future(push.register));
     return user;
@@ -36,6 +51,20 @@ class AuthController extends AsyncNotifier<AppUser?> {
     state = await AsyncValue.guard(() async {
       final id = await _identity.signInWithEmail(email.trim(), password);
       return _repo.sync(id);
+    });
+    _afterLogin();
+  }
+
+  /// Debug builds only: signs in to a local backend's seeded account
+  /// (priest, astrologer, shop owner, admin) with its own password login.
+  Future<void> signInLocal(String email, String password) async {
+    final gateway = _identity;
+    if (gateway is! LocalDevIdentityGateway) return;
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final token = await _repo.backendLogin(email.trim(), password);
+      await gateway.useBackendToken(token, email.trim());
+      return _repo.me();
     });
     _afterLogin();
   }

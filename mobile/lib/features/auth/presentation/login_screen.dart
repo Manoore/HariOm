@@ -4,12 +4,14 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/env.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/ui_kit.dart';
 import '../application/auth_controller.dart';
 import '../data/identity_gateway.dart';
+import '../data/local_dev_identity.dart';
 import '../domain/app_user.dart';
 import 'phone_auth_screen.dart';
 
@@ -56,6 +58,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } else {
       await auth.signInWithEmail(_email.text, _password.text);
     }
+    _showErrorIfAny();
+  }
+
+  /// Fills in a test account; signs straight in when its password was
+  /// passed with `--dart-define` (see [Env.devDemoPassword]).
+  Future<void> _pickLocal(String email) async {
+    final password = email.startsWith('admin@')
+        ? Env.devAdminPassword
+        : Env.devDemoPassword;
+    setState(() {
+      _email.text = email;
+      _password.text = password;
+    });
+    if (password.isNotEmpty) await _signInLocal();
+  }
+
+  Future<void> _signInLocal() async {
+    if (!_formKey.currentState!.validate()) return;
+    await ref
+        .read(authControllerProvider.notifier)
+        .signInLocal(_email.text, _password.text);
     _showErrorIfAny();
   }
 
@@ -351,6 +374,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                           const SizedBox(height: 8),
                           const _LanguagePicker(),
+                          if (!_isRegister &&
+                              ref.read(identityGatewayProvider)
+                                  is LocalDevIdentityGateway)
+                            _LocalAccounts(
+                              loading: loading,
+                              onPick: _pickLocal,
+                              onSignIn: _signInLocal,
+                            ),
                         ],
                       ),
                     ),
@@ -528,6 +559,82 @@ class _OrDivider extends StatelessWidget {
 }
 
 /// Four-colour "G" without bundling an image asset.
+/// Debug builds with `DEV_LOGIN=true` only: the local backend's seeded
+/// accounts, one per role. Tapping a role fills its email; the password is
+/// the one set in the backend's `.env` (`DEMO_USER_PASSWORD`, or
+/// `ADMIN_PASSWORD` for the admin).
+class _LocalAccounts extends StatelessWidget {
+  const _LocalAccounts({
+    required this.loading,
+    required this.onPick,
+    required this.onSignIn,
+  });
+
+  final bool loading;
+  final ValueChanged<String> onPick;
+  final VoidCallback onSignIn;
+
+  static const _accounts = [
+    ('Priest', Icons.self_improvement, 'pandit.sharma@divineapp.com'),
+    ('Astrologer', Icons.auto_awesome, 'astrologer@divineapp.com'),
+    ('Shop owner', Icons.storefront, 'shop@divineapp.com'),
+    ('Admin', Icons.admin_panel_settings, 'admin@divineapp.com'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('local_accounts'),
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.saffron.withValues(alpha: 0.5)),
+        color: AppColors.saffron.withValues(alpha: 0.06),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Local test accounts (debug only)',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            Env.devDemoPassword.isEmpty
+                ? 'Pick a role, enter its password from the backend .env, '
+                      'then sign in to the local server.'
+                : 'Tap a role to sign in to the local server.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final (label, icon, email) in _accounts)
+                ActionChip(
+                  key: Key('local_${label.toLowerCase().replaceAll(' ', '_')}'),
+                  avatar: Icon(icon, size: 18),
+                  label: Text(label),
+                  onPressed: loading ? null : () => onPick(email),
+                ),
+            ],
+          ),
+          if (Env.devDemoPassword.isEmpty) ...[
+            const SizedBox(height: 4),
+            TextButton(
+              key: const Key('local_sign_in'),
+              onPressed: loading ? null : onSignIn,
+              child: const Text('Sign in to local server'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
 

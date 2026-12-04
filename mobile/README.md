@@ -30,6 +30,8 @@ The `--dart-define` values are:
 |---|---|---|
 | `API_BASE_URL` | yes | Backend origin, e.g. `https://hariom-api.onrender.com`. Leave out `/api` and any trailing slash. Nothing is hard-coded: if this is missing, the app shows a setup message instead of starting. |
 | `GOOGLE_SERVER_CLIENT_ID` | for Google sign-in on Android | The **Web** OAuth client ID from Firebase → Authentication → Google. `google_sign_in` 7 needs it to return an ID token that Firebase accepts. |
+| `DEV_LOGIN` | no (debug only) | `true` adds **Local test accounts** to the login screen, to sign in as the backend's seeded priest, astrologer, shop owner and admin with their passwords from the backend `.env` (`DEMO_USER_PASSWORD`, `ADMIN_PASSWORD`). Ignored in release builds. |
+| `DEV_DEMO_PASSWORD`, `DEV_ADMIN_PASSWORD` | no (debug only) | With `DEV_LOGIN`: the same two passwords, so tapping a test account signs straight in. Keep them in an untracked `dart_defines.json`, never in git. |
 
 For a local backend on an Android emulator, use
 `--dart-define=API_BASE_URL=http://10.0.2.2:8001`. Plain HTTP also needs

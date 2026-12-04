@@ -939,7 +939,7 @@ async def reject_provider(provider_type: str, provider_id: str, request: Request
     collection = collection_map[provider_type]
     result = await collection.update_one(
         {"_id": ObjectId(provider_id)},
-        {"$set": {"approval_status": "rejected", "rejection_reason": reason, "rejected_at": datetime.now(timezone.utc)}}
+        {"$set": {"approval_status": "rejected", "is_verified": False, "rejection_reason": reason, "rejected_at": datetime.now(timezone.utc)}}
     )
     
     if result.modified_count == 0:

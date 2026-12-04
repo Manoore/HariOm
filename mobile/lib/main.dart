@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +12,7 @@ import 'core/i18n/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/data/identity_gateway.dart';
+import 'features/auth/data/local_dev_identity.dart';
 import 'features/push/push_service.dart';
 
 Future<void> main() async {
@@ -42,7 +44,10 @@ Future<void> main() async {
   FirebaseMessaging.onBackgroundMessage(firebaseBackgroundMessageHandler);
 
   final prefs = await SharedPreferences.getInstance();
-  final identity = FirebaseIdentityGateway();
+  final IdentityGateway firebase = FirebaseIdentityGateway();
+  final identity = kDebugMode && Env.devLogin
+      ? LocalDevIdentityGateway(firebase, prefs)
+      : firebase;
 
   runApp(
     ProviderScope(
@@ -72,9 +77,7 @@ class _ConfigErrorApp extends StatelessWidget {
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Center(
-              child: Text(message, textAlign: TextAlign.center),
-            ),
+            child: Center(child: Text(message, textAlign: TextAlign.center)),
           ),
         ),
       ),

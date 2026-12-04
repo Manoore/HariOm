@@ -10,7 +10,7 @@ from typing import Optional, Dict, Any
 from database import (
     system_settings_collection, user_wallets_collection, 
     wallet_transactions_collection, consultation_calls_collection,
-    astrologer_profiles_collection, users_collection
+    astrologer_profiles_collection, users_collection, astrologers_collection
 )
 from bson import ObjectId
 
@@ -298,10 +298,43 @@ async def end_100ms_room(room_id: str, reason: str = "Call ended") -> bool:
 
 # ===================== ASTROLOGER MANAGEMENT =====================
 
+async def _astrologer_approval(user_id: str) -> Dict[str, str]:
+    """Approval lives on the `astrologers` record (created at sign-up and
+    managed by the admin's approve/reject), not on the call profile."""
+    astro = await astrologers_collection.find_one({"user_id": user_id})
+    if not astro:
+        return {"approval_status": "pending", "rejection_reason": ""}
+    status = astro.get("approval_status") or (
+        "approved" if astro.get("is_verified") else "pending")
+    return {"approval_status": status,
+            "rejection_reason": astro.get("rejection_reason", "")}
+
+
 async def get_astrologer_profile(user_id: str) -> Optional[Dict[str, Any]]:
     """Get astrologer profile"""
     profile = await astrologer_profiles_collection.find_one({"user_id": user_id})
+    if not profile:
+        # Sign-up only creates the `astrologers` record; create the call
+        # profile from it so the dashboard works from the first login.
+        astro = await astrologers_collection.find_one({"user_id": user_id})
+        if not astro:
+            return None
+        await astrologer_profiles_collection.update_one(
+            {"user_id": user_id},
+            {"$setOnInsert": {
+                "user_id": user_id,
+                "rate_per_minute": astro.get("price_per_minute", 10),
+                "specializations": astro.get("specializations", []),
+                "experience_years": astro.get("experience_years", 0),
+                "languages": astro.get("languages", ["Hindi", "English"]),
+                "is_available": False,
+                "created_at": datetime.now(timezone.utc),
+            }},
+            upsert=True,
+        )
+        profile = await astrologer_profiles_collection.find_one({"user_id": user_id})
     if profile:
+        approval = await _astrologer_approval(user_id)
         return {
             "id": str(profile["_id"]),
             "user_id": profile["user_id"],
@@ -310,8 +343,7 @@ async def get_astrologer_profile(user_id: str) -> Optional[Dict[str, Any]]:
             "experience_years": profile.get("experience_years", 0),
             "languages": profile.get("languages", ["Hindi", "English"]),
             "is_available": profile.get("is_available", False),
-            "approval_status": profile.get("approval_status", "pending"),
-            "rejection_reason": profile.get("rejection_reason", ""),
+            **approval,
             "total_consultations": profile.get("total_consultations", 0),
             "total_earnings": profile.get("total_earnings", 0),
             "avg_rating": profile.get("avg_rating", 0),
@@ -341,6 +373,9 @@ async def get_available_astrologers():
     
     astrologers = []
     async for profile in cursor:
+        # Only astrologers an admin has approved are shown to devotees.
+        if (await _astrologer_approval(profile["user_id"]))["approval_status"] != "approved":
+            continue
         user = await users_collection.find_one({"_id": ObjectId(profile["user_id"])})
         if user:
             astrologers.append({

@@ -11,6 +11,7 @@ import '../../../core/utils/format.dart';
 import '../../../core/widgets/common.dart';
 import '../../../shared/models.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../common/presentation/approval_banner.dart';
 import '../../common/presentation/role_shell.dart';
 import '../../video/video_room_screen.dart';
 import '../data/priest_repository.dart';
@@ -20,14 +21,16 @@ import 'priest_studio.dart';
 final priestAnalyticsProvider = FutureProvider.autoDispose<Json>(
   (ref) => ref.watch(priestRepositoryProvider).analytics(),
 );
+final priestProfileProvider = FutureProvider.autoDispose<Json>(
+  (ref) => ref.watch(priestRepositoryProvider).profile(),
+);
 final priestBookingsProvider = FutureProvider.autoDispose<List<Booking>>(
   (ref) => ref.watch(priestRepositoryProvider).bookings(),
 );
 final priestClassesProvider = FutureProvider.autoDispose<List<VedicClass>>(
   (ref) => ref.watch(priestRepositoryProvider).classes(),
 );
-final priestServicesProvider =
-    FutureProvider.autoDispose<List<PriestService>>(
+final priestServicesProvider = FutureProvider.autoDispose<List<PriestService>>(
   (ref) => ref.watch(priestRepositoryProvider).services(),
 );
 
@@ -83,13 +86,19 @@ class _OverviewTab extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).value;
     final value = ref.watch(priestAnalyticsProvider);
     return RefreshableList(
-      onRefresh: () => ref.refresh(priestAnalyticsProvider.future),
+      onRefresh: () {
+        ref.invalidate(priestProfileProvider);
+        return ref.refresh(priestAnalyticsProvider.future);
+      },
       children: [
         GreetingBanner(
-          title: '${context.tr('dashboard.namaste', 'Namaste')}, '
+          title:
+              '${context.tr('dashboard.namaste', 'Namaste')}, '
               '${user?.name ?? ''}',
           subtitle: 'Your seva at a glance',
         ),
+        if (ref.watch(priestProfileProvider).value case final p?)
+          ApprovalBanner(profile: p, what: 'your profile'),
         const SizedBox(height: 12),
         AsyncView(
           value: value,
@@ -132,7 +141,8 @@ class _OverviewTab extends ConsumerWidget {
                     ),
                     StatTile(
                       label: 'Rating',
-                      value: '★ ${dbl(s['avg_rating']).toStringAsFixed(1)} '
+                      value:
+                          '★ ${dbl(s['avg_rating']).toStringAsFixed(1)} '
                           '(${integer(s['total_reviews'])})',
                       icon: Icons.star_outline,
                       color: AppColors.goldDark,
@@ -220,8 +230,9 @@ class PriestBookingsTab extends ConsumerWidget {
                                 Expanded(
                                   child: Text(
                                     b.serviceName,
-                                    style:
-                                        Theme.of(context).textTheme.titleMedium,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
                                   ),
                                 ),
                                 StatusChip(b.status),
@@ -435,7 +446,15 @@ class _NewClassScreenState extends ConsumerState<_NewClassScreen> {
 
   @override
   void dispose() {
-    for (final c in [_title, _desc, _category, _price, _max, _duration, _link]) {
+    for (final c in [
+      _title,
+      _desc,
+      _category,
+      _price,
+      _max,
+      _duration,
+      _link,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -523,8 +542,9 @@ class _NewClassScreenState extends ConsumerState<_NewClassScreen> {
                   child: TextFormField(
                     controller: _duration,
                     keyboardType: TextInputType.number,
-                    decoration:
-                        const InputDecoration(labelText: 'Duration (min)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Duration (min)',
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -532,7 +552,9 @@ class _NewClassScreenState extends ConsumerState<_NewClassScreen> {
                   child: TextFormField(
                     controller: _max,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Max students'),
+                    decoration: const InputDecoration(
+                      labelText: 'Max students',
+                    ),
                   ),
                 ),
               ],
@@ -650,8 +672,7 @@ class _ServiceForm extends ConsumerStatefulWidget {
 
 class _ServiceFormState extends ConsumerState<_ServiceForm> {
   late final _name = TextEditingController(text: widget.existing?.name);
-  late final _desc =
-      TextEditingController(text: widget.existing?.description);
+  late final _desc = TextEditingController(text: widget.existing?.description);
   late final _price = TextEditingController(
     text: widget.existing?.price.toStringAsFixed(0),
   );
@@ -748,8 +769,9 @@ class _ServiceFormState extends ConsumerState<_ServiceForm> {
                   child: TextField(
                     controller: _minutes,
                     keyboardType: TextInputType.number,
-                    decoration:
-                        const InputDecoration(labelText: 'Duration (min)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Duration (min)',
+                    ),
                   ),
                 ),
               ],
