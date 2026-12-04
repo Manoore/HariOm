@@ -190,30 +190,37 @@ async def enroll_in_class(class_id: str, request: Request, user: dict = Depends(
     
     if data.get("payment_confirmed") and data.get("payment_id"):
         # Verify Razorpay payment before enrollment
-        from services.razorpay_verify import verify_razorpay_payment
+        from services.razorpay_verify import verify_razorpay_payment, mark_payment_fulfilled
         await verify_razorpay_payment(
             data["payment_id"], user_id=str(user["_id"]), purpose="class_enrollment",
             expected_notes={"class_id": class_id},
         )
 
+        # Both steps are safe to repeat if a retry finishes an interrupted
+        # enrollment: the seat is taken only if the user isn't already in.
         await priest_classes_collection.update_one(
-            {"_id": ObjectId(class_id)},
+            {"_id": ObjectId(class_id), "enrollments": {"$ne": str(user["_id"])}},
             {
                 "$push": {"enrollments": str(user["_id"])},
                 "$inc": {"enrolled_count": 1, "available_slots": -1}
             }
         )
         
-        await class_enrollments_collection.insert_one({
-            "user_id": str(user["_id"]),
-            "class_id": class_id,
-            "priest_id": cls["priest_id"],
-            "amount": cls.get("price", 0),
-            "payment_id": data.get("payment_id"),
-            "payment_method": "razorpay",
-            "status": "completed",
-            "enrolled_at": datetime.now(timezone.utc)
-        })
+        await class_enrollments_collection.update_one(
+            {"user_id": str(user["_id"]), "class_id": class_id, "payment_id": data.get("payment_id")},
+            {"$setOnInsert": {
+                "user_id": str(user["_id"]),
+                "class_id": class_id,
+                "priest_id": cls["priest_id"],
+                "amount": cls.get("price", 0),
+                "payment_id": data.get("payment_id"),
+                "payment_method": "razorpay",
+                "status": "completed",
+                "enrolled_at": datetime.now(timezone.utc)
+            }},
+            upsert=True,
+        )
+        await mark_payment_fulfilled(data["payment_id"])
         
         # Auto-set 1-hour reminder for the enrolled student
         try:

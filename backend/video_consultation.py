@@ -13,6 +13,7 @@ from database import (
     astrologer_profiles_collection, users_collection, astrologers_collection
 )
 from bson import ObjectId
+from pymongo import ReturnDocument
 
 # Note: 100ms credentials are now fetched dynamically from system_config
 # to allow admin to update them without code changes
@@ -87,35 +88,38 @@ async def get_user_wallet(user_id: str) -> Dict[str, Any]:
     }
 
 async def add_wallet_balance(user_id: str, amount: float, payment_id: str, payment_method: str) -> Dict[str, Any]:
-    """Add balance to user wallet after successful payment"""
-    wallet = await get_user_wallet(user_id)
-    
-    new_balance = wallet["balance"] + amount
-    
-    await user_wallets_collection.update_one(
-        {"user_id": user_id},
+    """Add balance to user wallet after successful payment.
+
+    Safe to call again for the same payment: the credit and the record of
+    which payment it came from are one atomic update on the wallet.
+    """
+    await get_user_wallet(user_id)  # makes sure the wallet exists
+
+    credited = await user_wallets_collection.find_one_and_update(
+        {"user_id": user_id, "credited_payments": {"$ne": payment_id}},
         {
-            "$set": {
-                "balance": new_balance,
-                "updated_at": datetime.now(timezone.utc)
-            },
-            "$inc": {"total_recharged": amount}
-        }
+            "$inc": {"balance": amount, "total_recharged": amount},
+            "$set": {"updated_at": datetime.now(timezone.utc)},
+            "$push": {"credited_payments": {"$each": [payment_id], "$slice": -500}},
+        },
+        return_document=ReturnDocument.AFTER,
     )
-    
-    # Record transaction
-    transaction = {
-        "user_id": user_id,
-        "type": "credit",
-        "amount": amount,
-        "balance_after": new_balance,
-        "description": f"Wallet recharge via {payment_method}",
-        "payment_id": payment_id,
-        "payment_method": payment_method,
-        "created_at": datetime.now(timezone.utc)
-    }
-    await wallet_transactions_collection.insert_one(transaction)
-    
+    if credited:
+        await wallet_transactions_collection.update_one(
+            {"payment_id": payment_id, "type": "credit"},
+            {"$setOnInsert": {
+                "user_id": user_id,
+                "type": "credit",
+                "amount": amount,
+                "balance_after": credited.get("balance"),
+                "description": f"Wallet recharge via {payment_method}",
+                "payment_id": payment_id,
+                "payment_method": payment_method,
+                "created_at": datetime.now(timezone.utc),
+            }},
+            upsert=True,
+        )
+
     return await get_user_wallet(user_id)
 
 async def deduct_wallet_balance(user_id: str, amount: float, description: str, call_id: str = None) -> Dict[str, Any]:

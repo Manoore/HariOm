@@ -374,7 +374,7 @@ async def confirm_booking_payment(booking_id: str, request: Request, user: dict 
     if booking.get("status") == "confirmed" and booking.get("payment_id"):
         return {"message": "Booking already confirmed", "booking_id": booking_id}
 
-    from services.razorpay_verify import verify_razorpay_payment
+    from services.razorpay_verify import verify_razorpay_payment, mark_payment_fulfilled
     await verify_razorpay_payment(
         payment_id, user_id=str(user["_id"]), purpose="puja_booking",
         expected_notes={"booking_id": booking_id},
@@ -390,6 +390,8 @@ async def confirm_booking_payment(booking_id: str, request: Request, user: dict 
             "paid_at": datetime.now(timezone.utc),
         }}
     )
+    # The booking is paid and confirmed; notifications below are best-effort.
+    await mark_payment_fulfilled(payment_id)
     
     # Fetch priest & devotee details (used for notifications + chat room)
     priest_doc = await priests_collection.find_one({"_id": ObjectId(booking["priest_id"])})

@@ -157,7 +157,7 @@ async def create_service_review(booking_id: str, request: Request, user: dict = 
         "provider_type": "priest" if booking.get("priest_id") else "astrologer",
         "service_type": booking.get("service_type", booking.get("puja_type", "General")),
         "rating": data.get("rating", 5),
-        "review_text": data.get("review_text", ""),
+        "review_text": data.get("review_text") or data.get("comment") or "",
         "would_recommend": data.get("would_recommend", True),
         "created_at": datetime.now(timezone.utc)
     }
@@ -484,7 +484,7 @@ async def recharge_wallet(request: Request, user: dict = Depends(get_current_use
     from system_config import get_razorpay_credentials
     from database import payment_transactions_collection
 
-    from services.razorpay_verify import verify_razorpay_payment
+    from services.razorpay_verify import verify_razorpay_payment, mark_payment_fulfilled
 
     data = await request.json()
     payment_id = data.get("payment_id")
@@ -506,6 +506,7 @@ async def recharge_wallet(request: Request, user: dict = Depends(get_current_use
     )
 
     wallet = await add_wallet_balance(str(user["_id"]), amount, payment_id, "razorpay")
+    await mark_payment_fulfilled(payment_id)
     return {"message": "Wallet recharged successfully", "wallet": wallet}
 
 

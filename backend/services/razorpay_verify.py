@@ -7,10 +7,16 @@ flow (wallet top-up, puja booking, class enrollment) must:
      (type + ids + user_id) and the amount computed on the server;
   2. on confirmation, call `verify_razorpay_payment()` here, which fetches the
      payment and its order from Razorpay, checks they belong to this user and
-     this purpose, and records the payment id so it can only be used once.
+     this purpose, and records the payment id so it can only be used once;
+  3. deliver the purchase with steps that are safe to repeat, then call
+     `mark_payment_fulfilled()`.
+
+A payment's record stays "processing" until step 3 finishes. If the server
+fails in between, a retry after `RESUME_AFTER` may finish delivering the
+original purchase instead of being refused as "already used".
 """
 import asyncio
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import HTTPException
@@ -20,6 +26,10 @@ from database import db
 
 used_payments_collection = db["razorpay_payments_used"]
 _index_ready = False
+
+# How long a claim may sit in "processing" before a retry can take it over.
+# Long enough that a double-tap never delivers twice.
+RESUME_AFTER = timedelta(minutes=2)
 
 
 async def _ensure_index():
@@ -97,6 +107,7 @@ async def verify_razorpay_payment(
 
     # One payment, one use. The unique index makes this safe against double-submits.
     await _ensure_index()
+    now = datetime.now(timezone.utc)
     try:
         await used_payments_collection.insert_one({
             "payment_id": payment_id,
@@ -104,9 +115,41 @@ async def verify_razorpay_payment(
             "user_id": str(user_id),
             "purpose": purpose,
             "amount_paise": payment["amount"],
-            "used_at": datetime.now(timezone.utc),
+            "status": "processing",
+            "used_at": now,
+            "claimed_at": now,
         })
     except DuplicateKeyError:
-        raise HTTPException(status_code=400, detail="This payment has already been used")
+        await _resume_claim(payment_id, user_id=str(user_id), purpose=purpose, now=now)
 
     return {"payment": payment, "order": order, "amount": payment["amount"] / 100}
+
+
+async def _resume_claim(payment_id: str, *, user_id: str, purpose: str, now: datetime) -> None:
+    """The payment was claimed before. Allow finishing it only if that claim
+    never completed and has been idle long enough; otherwise refuse."""
+    existing = await used_payments_collection.find_one({"payment_id": payment_id})
+    # Records from before fulfilment tracking have no status: treat as done.
+    if (not existing or existing.get("status", "fulfilled") == "fulfilled"
+            or existing.get("user_id") != user_id or existing.get("purpose") != purpose):
+        raise HTTPException(status_code=400, detail="This payment has already been used")
+    # Atomically take over the stale claim, so only one retry proceeds.
+    taken = await used_payments_collection.find_one_and_update(
+        {"payment_id": payment_id, "status": "processing",
+         "claimed_at": {"$lte": now - RESUME_AFTER}},
+        {"$set": {"claimed_at": now}, "$inc": {"resume_count": 1}},
+    )
+    if not taken:
+        raise HTTPException(
+            status_code=409,
+            detail="This payment is still being processed. Please wait a moment "
+                   "and try again; you will not be charged twice.",
+        )
+
+
+async def mark_payment_fulfilled(payment_id: str) -> None:
+    """Call once the purchase this payment was for has been delivered."""
+    await used_payments_collection.update_one(
+        {"payment_id": payment_id},
+        {"$set": {"status": "fulfilled", "fulfilled_at": datetime.now(timezone.utc)}},
+    )

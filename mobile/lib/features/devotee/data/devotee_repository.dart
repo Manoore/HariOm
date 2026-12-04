@@ -138,7 +138,7 @@ class DevoteeRepository {
   Future<void> reviewBooking(String bookingId, int rating, String comment) =>
       _api.post(
         '/api/bookings/$bookingId/review',
-        body: {'rating': rating, 'comment': comment},
+        body: {'rating': rating, 'review_text': comment},
       );
 
   // ------------------------------------------------------------- shop

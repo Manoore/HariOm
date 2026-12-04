@@ -49,6 +49,9 @@ class _VideoRoomScreenState extends State<VideoRoomScreen>
   bool _micOn = true;
   bool _camOn = true;
   bool _leaving = false;
+
+  /// Set once cleanup has finished, so the route may close.
+  bool _left = false;
   String? _status = 'Connecting…';
   Timer? _ticker;
   final _stopwatch = Stopwatch();
@@ -101,7 +104,11 @@ class _VideoRoomScreenState extends State<VideoRoomScreen>
     try {
       await widget.args.onLeave?.call(reason);
     } catch (_) {}
-    if (mounted) Navigator.of(context).maybePop();
+    if (!mounted) return;
+    // PopScope blocks Back until the call is cleaned up; now allow it and
+    // close the screen. `pop` (not `maybePop`) so the scope can't veto it.
+    setState(() => _left = true);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -119,7 +126,7 @@ class _VideoRoomScreenState extends State<VideoRoomScreen>
     final tiles = _videoByPeer.entries.toList()
       ..sort((a, b) => a.key == _localPeerId ? 1 : -1);
     return PopScope(
-      canPop: false,
+      canPop: _left,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _leave();
       },
