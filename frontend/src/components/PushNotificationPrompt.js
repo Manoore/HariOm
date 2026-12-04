@@ -57,7 +57,7 @@ function PushNotificationPrompt() {
           </button>
           
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-saffron to-gold rounded-xl flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-xl flex items-center justify-center flex-shrink-0">
               <Bell className="w-6 h-6 text-white" />
             </div>
             <div className="flex-1">

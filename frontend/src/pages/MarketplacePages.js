@@ -149,7 +149,7 @@ export function MarketplacePage() {
                     <span className="text-saffron font-bold text-lg">₹{product.price}</span>
                     <button
                       onClick={() => handleAddToCart(product.id)}
-                      className="bg-saffron hover:bg-saffron-dark text-white p-2 rounded-full transition-colors"
+                      className="bg-saffron-grad hover:brightness-105 text-white p-2 rounded-full transition-colors"
                       data-testid={`add-to-cart-${product.id}`}
                     >
                       <Plus className="w-4 h-4" />

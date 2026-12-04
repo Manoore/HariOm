@@ -68,7 +68,7 @@ export function ApprovalsTab({ isDesktop }) {
   ];
 
   const ProviderCard = ({ provider, type }) => (
-    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+    <div className="bg-white rounded-[20px] p-4 shadow-soft">
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-2">

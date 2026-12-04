@@ -193,19 +193,19 @@ export function AudioLibraryTab({ isDesktop }) {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-orange-100">
+        <div className="bg-white rounded-[20px] p-4 shadow-soft">
           <p className="text-gray-500 text-sm">Total Items</p>
           <p className="text-2xl font-bold text-gray-800">{items.length}</p>
         </div>
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-orange-100">
+        <div className="bg-white rounded-[20px] p-4 shadow-soft">
           <p className="text-gray-500 text-sm">Categories</p>
           <p className="text-2xl font-bold text-gray-800">{Object.keys(groupedItems).length}</p>
         </div>
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-orange-100">
+        <div className="bg-white rounded-[20px] p-4 shadow-soft">
           <p className="text-gray-500 text-sm">Active</p>
           <p className="text-2xl font-bold text-green-600">{items.filter(i => i.is_active).length}</p>
         </div>
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-orange-100">
+        <div className="bg-white rounded-[20px] p-4 shadow-soft">
           <p className="text-gray-500 text-sm">Inactive</p>
           <p className="text-2xl font-bold text-red-500">{items.filter(i => !i.is_active).length}</p>
         </div>
@@ -218,7 +218,7 @@ export function AudioLibraryTab({ isDesktop }) {
       ) : (
         <div className="space-y-6">
           {Object.entries(groupedItems).sort().map(([category, categoryItems]) => (
-            <div key={category} className="bg-white rounded-2xl shadow-sm border border-orange-100 p-4">
+            <div key={category} className="bg-white rounded-[20px] shadow-soft p-4">
               <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
                 <Music className="w-5 h-5 text-saffron" />
                 {category} ({categoryItems.length})

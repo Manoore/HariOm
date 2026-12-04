@@ -67,7 +67,7 @@ function ProfileCompletionScreen({ user, onComplete, onSkip }) {
         animate={{ opacity: 1, y: 0 }}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-saffron to-gold p-6 text-white text-center">
+        <div className="bg-gradient-to-r from-saffron-light via-saffron to-sindoor p-6 text-white text-center">
           <motion.div 
             className="w-16 h-16 bg-white/20 rounded-full mx-auto mb-3 flex items-center justify-center"
             animate={{ scale: [1, 1.1, 1] }}

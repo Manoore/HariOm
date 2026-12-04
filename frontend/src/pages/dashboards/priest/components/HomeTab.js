@@ -56,27 +56,28 @@ function HomeTab({ analytics, bookings, panchang, festivals, posts, updateStatus
 
       {/* Today's Panchang Quick View */}
       {panchang && (
-        <div className="bg-gradient-to-r from-orange-50 to-yellow-50 rounded-xl p-3 md:p-4 border border-orange-100">
-          <div className="flex items-center gap-2 mb-2 md:mb-3">
-            <Sun className="w-4 h-4 md:w-5 md:h-5 text-saffron" />
-            <h3 className="font-cinzel text-sm md:text-base font-semibold text-maroon">Today's Panchang</h3>
+        <div className="relative overflow-hidden bg-temple-grad text-white rounded-[24px] p-4 md:p-5 shadow-temple">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 mandala-bg animate-spin-slower" />
+          <div className="relative flex items-center gap-2 mb-3">
+            <Sun className="w-4 h-4 md:w-5 md:h-5 text-gold" />
+            <h3 className="font-cinzel text-sm md:text-base font-bold">Today's Panchang</h3>
           </div>
-          <div className="grid grid-cols-4 gap-2 md:gap-3 text-xs md:text-sm">
+          <div className="relative grid grid-cols-4 gap-2 md:gap-3 text-xs md:text-sm">
             <div>
-              <p className="text-gray-500 text-[10px] md:text-xs">Tithi</p>
-              <p className="font-medium text-gray-800">{getPanchangValue(panchang.tithi, 'Dashami')}</p>
+              <p className="text-white/60 uppercase tracking-wider font-bold text-[10px] md:text-[11px]">Tithi</p>
+              <p className="font-bold text-white truncate">{getPanchangValue(panchang.tithi, 'Dashami')}</p>
             </div>
             <div>
-              <p className="text-gray-500 text-[10px] md:text-xs">Nakshatra</p>
-              <p className="font-medium text-gray-800">{getPanchangValue(panchang.nakshatra, 'Rohini')}</p>
+              <p className="text-white/60 uppercase tracking-wider font-bold text-[10px] md:text-[11px]">Nakshatra</p>
+              <p className="font-bold text-white truncate">{getPanchangValue(panchang.nakshatra, 'Rohini')}</p>
             </div>
             <div>
-              <p className="text-gray-500 text-[10px] md:text-xs">Sunrise</p>
-              <p className="font-medium text-gray-800">{getPanchangValue(panchang.sunrise, '6:15 AM')}</p>
+              <p className="text-white/60 uppercase tracking-wider font-bold text-[10px] md:text-[11px]">Sunrise</p>
+              <p className="font-bold text-white truncate">{getPanchangValue(panchang.sunrise, '6:15 AM')}</p>
             </div>
             <div>
-              <p className="text-gray-500 text-[10px] md:text-xs">Sunset</p>
-              <p className="font-medium text-gray-800">{getPanchangValue(panchang.sunset, '6:30 PM')}</p>
+              <p className="text-white/60 uppercase tracking-wider font-bold text-[10px] md:text-[11px]">Sunset</p>
+              <p className="font-bold text-white truncate">{getPanchangValue(panchang.sunset, '6:30 PM')}</p>
             </div>
           </div>
         </div>
@@ -84,7 +85,7 @@ function HomeTab({ analytics, bookings, panchang, festivals, posts, updateStatus
 
       {/* Recent Posts Preview */}
       {recentPosts.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm p-4">
+        <div className="bg-white rounded-[20px] shadow-soft p-4">
           <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
             <Send className="w-4 h-4 text-saffron" />
             Recent Posts
@@ -105,14 +106,14 @@ function HomeTab({ analytics, bookings, panchang, festivals, posts, updateStatus
 
       {/* Upcoming Festivals */}
       {todayFestivals.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm p-4">
+        <div className="bg-white rounded-[20px] shadow-soft p-4">
           <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
             <CalendarDays className="w-4 h-4 text-saffron" />
             Upcoming Festivals
           </h3>
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
             {todayFestivals.map((fest, i) => (
-              <div key={i} className="flex-shrink-0 bg-gradient-to-br from-saffron to-gold rounded-xl p-3 text-white min-w-[120px]">
+              <div key={i} className="flex-shrink-0 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-xl p-3 text-white min-w-[120px]">
                 <p className="font-semibold text-sm">{fest.name}</p>
                 <p className="text-xs opacity-80">{fest.date}</p>
                 {fest.days_until !== undefined && (
@@ -128,7 +129,7 @@ function HomeTab({ analytics, bookings, panchang, festivals, posts, updateStatus
 
       {/* Pending Requests */}
       {pendingBookings.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm p-4">
+        <div className="bg-white rounded-[20px] shadow-soft p-4">
           <h2 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-yellow-500" />
             Pending Requests ({pendingBookings.length})
@@ -142,26 +143,26 @@ function HomeTab({ analytics, bookings, panchang, festivals, posts, updateStatus
       )}
 
       {/* Dashboard Overview */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h2 className="font-cinzel text-base md:text-lg font-semibold text-maroon mb-4 flex items-center gap-2">
           <BarChart3 className="w-5 h-5" />
           Overview
         </h2>
         
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 md:p-4">
+          <div className="bg-saffron/10 rounded-[18px] p-3 md:p-4">
             <p className="text-xl md:text-2xl font-bold text-saffron">{analytics?.stats?.total_bookings || 0}</p>
             <p className="text-xs md:text-sm text-gray-600">Total Bookings</p>
           </div>
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 md:p-4">
+          <div className="bg-leaf/10 rounded-[18px] p-3 md:p-4">
             <p className="text-xl md:text-2xl font-bold text-green-600">{analytics?.stats?.completed_bookings || 0}</p>
             <p className="text-xs md:text-sm text-gray-600">Completed</p>
           </div>
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 md:p-4">
+          <div className="bg-peacock/10 rounded-[18px] p-3 md:p-4">
             <p className="text-xl md:text-2xl font-bold text-blue-600">{analytics?.stats?.total_classes || 0}</p>
             <p className="text-xs md:text-sm text-gray-600">Classes</p>
           </div>
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 md:p-4">
+          <div className="bg-iris/10 rounded-[18px] p-3 md:p-4">
             <p className="text-xl md:text-2xl font-bold text-purple-600">{posts?.length || 0}</p>
             <p className="text-xs md:text-sm text-gray-600">Posts</p>
           </div>

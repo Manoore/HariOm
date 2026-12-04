@@ -152,14 +152,14 @@ function BookingsTab({ bookings, updateStatus }) {
       </div>
 
       {filteredBookings.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm p-8 text-center">
+        <div className="bg-white rounded-[20px] shadow-soft p-8 text-center">
           <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-4" />
           <p className="text-gray-400">No bookings found</p>
         </div>
       ) : (
         <div className="space-y-3">
           {filteredBookings.map((booking) => (
-            <div key={booking.id} className="bg-white rounded-xl shadow-sm p-4">
+            <div key={booking.id} className="bg-white rounded-[20px] shadow-soft p-4">
               <BookingCard booking={booking} onUpdateStatus={updateStatus} confirm={confirm} />
             </div>
           ))}

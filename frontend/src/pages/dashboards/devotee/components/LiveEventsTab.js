@@ -155,7 +155,7 @@ export function LiveEventsTab({ isDesktop }) {
                   key={stream.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden"
+                  className="bg-white rounded-[20px] shadow-soft overflow-hidden"
                 >
                   <div className="relative cursor-pointer group" onClick={() => handleWatchStream(stream)}>
                     <div className="aspect-video bg-gradient-to-br from-red-500/20 to-orange-500/20 flex items-center justify-center">
@@ -183,7 +183,7 @@ export function LiveEventsTab({ isDesktop }) {
                   </div>
                   <div className="p-4">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-8 h-8 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                      <div className="w-8 h-8 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white text-sm font-semibold">
                         {stream.priest_name?.charAt(0) || 'P'}
                       </div>
                       <span className="text-sm text-gray-600">{stream.priest_name}</span>
@@ -216,7 +216,7 @@ export function LiveEventsTab({ isDesktop }) {
                   key={stream.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden"
+                  className="bg-white rounded-[20px] shadow-soft overflow-hidden"
                 >
                   <div className="relative">
                     <div className="aspect-video bg-gradient-to-br from-saffron/20 to-gold/20 flex items-center justify-center">
@@ -232,7 +232,7 @@ export function LiveEventsTab({ isDesktop }) {
                   </div>
                   <div className="p-4">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-8 h-8 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                      <div className="w-8 h-8 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white text-sm font-semibold">
                         {stream.priest_name?.charAt(0) || 'P'}
                       </div>
                       <span className="text-sm text-gray-600">{stream.priest_name}</span>

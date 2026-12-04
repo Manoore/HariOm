@@ -810,7 +810,7 @@ export function AstrologerList({ onSelectAstrologer }) {
         <motion.div
           key={astrologer.id}
           whileHover={{ scale: 1.02 }}
-          className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 cursor-pointer"
+          className="bg-white rounded-[20px] p-4 shadow-soft cursor-pointer"
           onClick={() => onSelectAstrologer(astrologer)}
           data-testid={`astrologer-card-${astrologer.id}`}
         >

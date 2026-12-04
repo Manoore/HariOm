@@ -127,7 +127,7 @@ function DevoteeDashboard() {
           animate={{ opacity: 1, y: 0 }}
         >
           {/* Welcome Section */}
-          <div className="card p-6 mb-8 bg-gradient-to-r from-saffron to-gold text-white">
+          <div className="card p-6 mb-8 bg-gradient-to-r from-saffron-light via-saffron to-sindoor text-white">
             <div className="flex items-start justify-between">
               <div>
                 <h1 className="font-cinzel text-2xl font-bold mb-2">

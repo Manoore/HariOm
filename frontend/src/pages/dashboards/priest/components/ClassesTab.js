@@ -195,7 +195,7 @@ function ClassesTab({ classes, onRefresh }) {
             <Loader2 className="w-6 h-6 animate-spin text-saffron" />
           </div>
         ) : classRequests.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-sm p-8 text-center">
+          <div className="bg-white rounded-[20px] shadow-soft p-8 text-center">
             <MessageCircle className="w-12 h-12 text-gray-300 mx-auto mb-4" />
             <p className="text-gray-400">No class requests from devotees yet</p>
             <p className="text-sm text-gray-400 mt-1">Requests will appear here when devotees ask for specific topics</p>
@@ -203,7 +203,7 @@ function ClassesTab({ classes, onRefresh }) {
         ) : (
           <div className="space-y-3">
             {classRequests.map((req) => (
-              <div key={req.id} className="bg-white rounded-xl shadow-sm p-4 border-l-4 border-blue-400">
+              <div key={req.id} className="bg-white rounded-[20px] shadow-soft p-4 border-l-4 border-blue-400">
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
                     <h3 className="font-semibold text-gray-800">{req.topic}</h3>
@@ -248,7 +248,7 @@ function ClassesTab({ classes, onRefresh }) {
           </div>
         )
       ) : classes.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm p-8 text-center">
+        <div className="bg-white rounded-[20px] shadow-soft p-8 text-center">
           <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-4" />
           <p className="text-gray-400">No classes yet</p>
         </div>

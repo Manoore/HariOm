@@ -21,7 +21,7 @@ body {
 /* Custom selection color */
 ::selection {
   background-color: rgba(255, 153, 51, 0.3);
-  color: #800000;
+  color: #7A1024;
 }
 
 /* Focus styles */

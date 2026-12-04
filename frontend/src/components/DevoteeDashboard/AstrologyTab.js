@@ -421,7 +421,7 @@ function AstrologyTab({ isDesktop }) {
               <button
                 onClick={fetchKundali}
                 disabled={loading || !kundaliForm.datetime || !kundaliForm.latitude}
-                className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : t('astrology.kundali.form.generate')}
               </button>

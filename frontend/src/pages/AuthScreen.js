@@ -32,113 +32,108 @@ const COUNTRY_CODES = [
   { code: '+254', country: 'Kenya', flag: '🇰🇪', maxLength: 9 },
 ];
 
-// Splash Screen Component
+// Splash Screen Component: same temple doorway at dusk as the app's
+// opening screen (mobile/lib/features/auth/presentation/splash_screen.dart).
+const SPLASH_LINES = [
+  ['ॐ गं गणपतये नमः', 'Om Gam Ganapataye Namah'],
+  ['सर्वे भवन्तु सुखिनः', 'May all beings be happy'],
+  ['असतो मा सद्गमय', 'Lead me from untruth to truth'],
+];
+const SPLASH_MS = 3200;
+
 const SplashScreen = ({ onComplete }) => {
+  const [line, setLine] = useState(0);
   useEffect(() => {
-    const timer = setTimeout(onComplete, 2800);
-    return () => clearTimeout(timer);
+    const done = setTimeout(onComplete, SPLASH_MS);
+    const tick = setInterval(() => setLine((l) => (l + 1) % SPLASH_LINES.length), 1350);
+    return () => { clearTimeout(done); clearInterval(tick); };
   }, [onComplete]);
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center"
-      style={{ background: 'linear-gradient(160deg, #FFF8E7 0%, #FFF1D6 30%, #FFE4B5 70%, #FFDAB0 100%)' }}
-      exit={{ opacity: 0, scale: 1.1 }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden text-white"
+      style={{ background: 'radial-gradient(120% 90% at 50% 45%, #9C2A1A 0%, #7A1024 45%, #3E0812 100%)' }}
+      exit={{ opacity: 0, scale: 1.05 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Floating particles */}
-      {[...Array(12)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            width: Math.random() * 6 + 3,
-            height: Math.random() * 6 + 3,
-            background: `rgba(255, ${180 + Math.random() * 55}, 0, ${0.15 + Math.random() * 0.2})`,
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-          }}
-          animate={{
-            y: [0, -30, 0],
-            opacity: [0.2, 0.6, 0.2],
-            scale: [1, 1.5, 1],
-          }}
-          transition={{
-            duration: 3 + Math.random() * 2,
-            repeat: Infinity,
-            delay: Math.random() * 2,
-          }}
-        />
-      ))}
-
-      {/* Glowing ring */}
+      {/* Marigold toran */}
       <motion.div
-        className="absolute rounded-full"
-        style={{
-          width: 180,
-          height: 180,
-          border: '2px solid rgba(255, 165, 0, 0.15)',
-          boxShadow: '0 0 40px rgba(255, 165, 0, 0.1)',
-        }}
-        animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.1, 0.3] }}
-        transition={{ duration: 2.5, repeat: Infinity }}
-      />
-
-      {/* Om Logo */}
-      <motion.div
-        initial={{ scale: 0.3, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.8, type: 'spring', bounce: 0.4 }}
-        className="relative"
-      >
-        <motion.div
-          className="w-28 h-28 rounded-2xl overflow-hidden shadow-2xl"
-          style={{ boxShadow: '0 20px 60px rgba(139, 69, 19, 0.3)' }}
-          animate={{ y: [0, -6, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <img src="/temple-logo.png" alt="Divine" className="w-full h-full object-cover" />
-        </motion.div>
-      </motion.div>
-
-      {/* App Name */}
-      <motion.h1
-        className="font-cinzel text-4xl font-bold mt-6"
-        style={{ color: '#5B1A1A' }}
-        initial={{ y: 20, opacity: 0 }}
+        className="absolute left-0 right-0 top-0 flex justify-around"
+        initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.4, duration: 0.6 }}
+        transition={{ type: 'spring', bounce: 0.45, duration: 0.9 }}
       >
-        DIVINE
-      </motion.h1>
-
-      <motion.p
-        className="text-sm mt-1"
-        style={{ color: '#A0522D' }}
-        initial={{ y: 10, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.6, duration: 0.5 }}
-      >
-        Spiritual Services
-      </motion.p>
-
-      {/* Loading dots */}
-      <motion.div
-        className="flex gap-2 mt-10"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1 }}
-      >
-        {[0, 1, 2].map((i) => (
-          <motion.div
-            key={i}
-            className="w-2 h-2 rounded-full"
-            style={{ background: '#CD853F' }}
-            animate={{ scale: [1, 1.5, 1], opacity: [0.4, 1, 0.4] }}
-            transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
-          />
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="flex flex-col items-center">
+            {[...Array(4 + (i % 2) * 2)].map((__, j) => (
+              <span key={j} className="-mt-1 block h-3.5 w-3.5 rounded-full" style={{ background: j % 2 ? '#FFC53D' : '#FF7A1A', boxShadow: '0 1px 2px rgba(0,0,0,0.25)' }} />
+            ))}
+            <span className="mt-0.5 block h-4 w-2.5 rounded-b-full bg-[#2E9E5B]" />
+          </div>
         ))}
       </motion.div>
+
+      <div className="relative flex h-72 w-72 items-center justify-center">
+        <motion.div
+          className="absolute inset-0 rounded-full"
+          style={{
+            backgroundImage: 'repeating-radial-gradient(circle, rgba(255,197,61,0.18) 0 1px, transparent 1px 18px), conic-gradient(from 0deg, rgba(255,197,61,0.14) 0 8deg, transparent 8deg 22.5deg)',
+            WebkitMaskImage: 'radial-gradient(circle, black 35%, transparent 70%)',
+            maskImage: 'radial-gradient(circle, black 35%, transparent 70%)',
+          }}
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 1, scale: 1, rotate: 360 }}
+          transition={{ opacity: { duration: 1.2 }, scale: { duration: 1.4 }, rotate: { duration: 60, repeat: Infinity, ease: 'linear' } }}
+        />
+        <div className="relative flex flex-col items-center">
+          <motion.span
+            className="text-[64px] leading-none text-gold"
+            style={{ textShadow: '0 0 28px rgba(255,122,26,0.9)' }}
+            animate={{ scale: [0.94, 1.04, 0.94] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            ॐ
+          </motion.span>
+          {/* Diya */}
+          <motion.div className="mt-3 flex flex-col items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.6 }}>
+            <motion.span
+              className="block h-7 w-4 rounded-[50%_50%_50%_50%/60%_60%_40%_40%]"
+              style={{ background: 'radial-gradient(circle at 50% 70%, #FFF3B0 0%, #FFC53D 40%, #FF7A1A 75%, transparent 76%)', filter: 'drop-shadow(0 0 12px #FFB25B)' }}
+              animate={{ scaleY: [1, 1.15, 0.95, 1], rotate: [-3, 3, -2, 0] }}
+              transition={{ duration: 1.2, repeat: Infinity }}
+            />
+            <span className="-mt-0.5 block h-4 w-16 rounded-b-full" style={{ background: 'linear-gradient(180deg, #FFC53D, #B7791F)' }} />
+          </motion.div>
+        </div>
+      </div>
+
+      <motion.h1
+        className="mt-2 font-cinzel text-[32px] font-bold tracking-wider"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.4, duration: 0.7 }}
+      >
+        Divine App
+      </motion.h1>
+
+      <div className="mt-4 h-14 text-center">
+        <AnimatePresence mode="wait">
+          <motion.div key={line} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.45 }}>
+            <p className="text-[19px] font-semibold text-gold">{SPLASH_LINES[line][0]}</p>
+            <p className="mt-1 text-[13px] tracking-wide text-white/70">{SPLASH_LINES[line][1]}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Gold thread that fills while we load */}
+      <div className="absolute bottom-10 left-16 right-16 h-[3px] overflow-hidden rounded bg-white/10" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+        <motion.div
+          className="h-full origin-left bg-gold-grad"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: SPLASH_MS / 1000 - 0.2, ease: [0.65, 0, 0.35, 1] }}
+        />
+      </div>
     </motion.div>
   );
 };
@@ -1223,7 +1218,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
                 <button
                   type="submit"
                   disabled={forgotLoading}
-                  className="flex-1 py-3 bg-saffron text-white rounded-xl hover:bg-orange-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 py-3 bg-saffron-grad text-white rounded-xl hover:brightness-105 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                   data-testid="forgot-password-submit"
                 >
                   {forgotLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Send Link'}
@@ -1334,7 +1329,7 @@ function WelcomeScreen({ onLogin, onRegister, onGoogleSignIn, googleLoading, onB
       >
         <button
           onClick={onRegister}
-          className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold mb-3 flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95"
+          className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold mb-3 flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95"
           data-testid="welcome-register"
         >
           Get Started <ArrowRight className="w-5 h-5" />
@@ -1521,7 +1516,7 @@ function LoginScreen({
             <motion.button
               type="submit"
               disabled={loading}
-              className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
+              className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.25 }}
@@ -1591,7 +1586,7 @@ function LoginScreen({
                   type="button"
                   onClick={() => onSendOTP(data.phone)}
                   disabled={otpLoading || data.phone.length < 6}
-                  className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
+                  className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.2 }}
@@ -1628,7 +1623,7 @@ function LoginScreen({
                   type="button"
                   onClick={() => onVerifyOTP()}
                   disabled={otpLoading || otp.length !== 6}
-                  className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
+                  className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   data-testid="verify-otp"
@@ -1898,7 +1893,7 @@ function RegisterScreen({
             <motion.button
               type="submit"
               disabled={loading}
-              className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70 mt-6"
+              className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70 mt-6"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.35 }}
@@ -1998,7 +1993,7 @@ function RegisterScreen({
                   type="button"
                   onClick={() => onSendOTP(data.phone, true)}
                   disabled={otpLoading || data.phone.length < 6 || !data.name}
-                  className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70 mt-6"
+                  className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70 mt-6"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.3 }}
@@ -2035,7 +2030,7 @@ function RegisterScreen({
                   type="button"
                   onClick={() => onVerifyOTP({ name: data.name, role: data.role })}
                   disabled={otpLoading || otp.length !== 6}
-                  className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
+                  className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   data-testid="verify-otp-register"

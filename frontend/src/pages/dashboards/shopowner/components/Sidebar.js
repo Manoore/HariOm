@@ -33,7 +33,7 @@ export function Sidebar({ activeTab, setActiveTab, user, unreadMessages }) {
       {/* User Info */}
       <div className="p-4 border-b border-orange-100">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white font-cinzel">
+          <div className="w-10 h-10 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white font-cinzel">
             {user?.name?.charAt(0)}
           </div>
           <div>

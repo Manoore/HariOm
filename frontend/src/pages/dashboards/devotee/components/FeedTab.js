@@ -120,10 +120,10 @@ export function PostCard({ post }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl p-4 shadow-sm border border-orange-50">
+    <div className="bg-white rounded-[20px] p-4 shadow-soft">
       <ConfirmDialog />
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white font-cinzel flex-shrink-0">
+        <div className="w-10 h-10 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white font-cinzel flex-shrink-0">
           {post.priest_name?.charAt(0) || 'P'}
         </div>
         <div className="flex-1 min-w-0">

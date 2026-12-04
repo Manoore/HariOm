@@ -315,11 +315,11 @@ export function PriestsTab({ setActiveTab, setSelectedPriest, isDesktop }) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 onClick={() => { setSelectedPriest(priest); setActiveTab('priest-detail'); }}
-                className="bg-white rounded-2xl p-4 shadow-sm border border-orange-50 text-left hover:shadow-md transition-all"
+                className="bg-white rounded-[20px] p-4 shadow-soft text-left hover:shadow-md transition-all"
                 data-testid={`priest-card-${priest.id}`}
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white text-xl font-cinzel flex-shrink-0">
+                  <div className="w-16 h-16 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white text-xl font-cinzel flex-shrink-0">
                     {priest.user_name?.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">

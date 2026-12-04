@@ -67,7 +67,7 @@ export function FestivalsPage() {
                 <div className="flex flex-col md:flex-row">
                   <div className={`p-6 md:w-48 flex-shrink-0 ${
                     festival.importance === 'Major' 
-                      ? 'bg-gradient-to-br from-saffron to-gold' 
+                      ? 'bg-gradient-to-br from-saffron-light via-saffron to-sindoor' 
                       : 'bg-gradient-to-br from-maroon-light to-maroon'
                   }`}>
                     <Calendar className="w-8 h-8 text-white mb-2" />
@@ -169,7 +169,7 @@ export function TemplesPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <div className="h-32 bg-gradient-to-br from-saffron to-gold flex items-center justify-center">
+                <div className="h-32 bg-gradient-to-br from-saffron-light via-saffron to-sindoor flex items-center justify-center">
                   <span className="text-6xl">🛕</span>
                 </div>
                 <div className="p-6">

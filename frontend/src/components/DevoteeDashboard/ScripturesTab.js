@@ -81,7 +81,7 @@ function VerseCard({ verse, index, t }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.02 }}
-      className="bg-white rounded-xl p-5 shadow-sm border border-orange-100"
+      className="bg-white rounded-[20px] p-5 shadow-soft"
     >
       {/* Verse Number */}
       <div className="flex items-center justify-between mb-3">
@@ -200,7 +200,7 @@ function VerseCard({ verse, index, t }) {
 // Scripture Card Component
 function ScriptureCard({ scripture, onClick }) {
   const IconComponent = scriptureIcons[scripture.scripture_id] || BookOpen;
-  const gradientClass = scriptureColors[scripture.scripture_id] || 'from-saffron to-gold';
+  const gradientClass = scriptureColors[scripture.scripture_id] || 'from-saffron-light via-saffron to-sindoor';
   
   return (
     <motion.button
@@ -310,7 +310,7 @@ function ScriptureList({ scriptures, onSelect, loading }) {
 function SectionList({ scripture, sections, onSelect, onBack, loading }) {
   const { t } = useTranslation();
   const IconComponent = scriptureIcons[scripture.scripture_id] || BookOpen;
-  const gradientClass = scriptureColors[scripture.scripture_id] || 'from-saffron to-gold';
+  const gradientClass = scriptureColors[scripture.scripture_id] || 'from-saffron-light via-saffron to-sindoor';
 
   if (loading) {
     return (
@@ -354,7 +354,7 @@ function SectionList({ scripture, sections, onSelect, onBack, loading }) {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onSelect(section)}
-            className="bg-white rounded-xl p-4 shadow-sm border border-orange-100 hover:border-saffron hover:shadow-md transition-all text-center"
+            className="bg-white rounded-[20px] p-4 shadow-soft hover:border-saffron hover:shadow-md transition-all text-center"
             data-testid={`section-${section.section_num}`}
           >
             <div className="text-2xl font-cinzel font-bold text-saffron mb-1">
@@ -423,7 +423,7 @@ function VerseReader({ scripture, section, onBack }) {
   };
 
   const IconComponent = scriptureIcons[scripture.scripture_id] || BookOpen;
-  const gradientClass = scriptureColors[scripture.scripture_id] || 'from-saffron to-gold';
+  const gradientClass = scriptureColors[scripture.scripture_id] || 'from-saffron-light via-saffron to-sindoor';
 
   return (
     <div className="space-y-4">

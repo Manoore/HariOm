@@ -325,7 +325,7 @@ const OmIcon = ({ className = "", animate = true }) => (
     <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-lg">
       <defs>
         <linearGradient id="omGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FF9933" />
+          <stop offset="0%" stopColor="#FF7A1A" />
           <stop offset="100%" stopColor="#722F37" />
         </linearGradient>
       </defs>
@@ -609,7 +609,7 @@ export default function LandingPage({ onGetStarted }) {
               <button onClick={() => onGetStarted('login')} className="text-maroon font-medium hover:text-saffron transition-colors">
                 {t('auth.login')}
               </button>
-              <button onClick={() => onGetStarted('register')} className="bg-saffron hover:bg-saffron-dark text-white px-6 py-2.5 rounded-full font-medium transition-colors">
+              <button onClick={() => onGetStarted('register')} className="bg-saffron-grad hover:brightness-105 text-white px-6 py-2.5 rounded-full font-medium transition-colors">
                 {t('landing.hero.cta')}
               </button>
             </div>
@@ -999,11 +999,11 @@ export default function LandingPage({ onGetStarted }) {
                         </div>
                       </div>
                       
-                      <div className="mt-3 bg-gradient-to-r from-saffron to-gold rounded-xl p-3 text-white">
+                      <div className="mt-3 bg-gradient-to-r from-saffron-light via-saffron to-sindoor rounded-xl p-3 text-white">
                         <p className="text-xs opacity-80">Next Festival</p>
                         <p className="font-semibold text-sm">Maha Shivaratri</p>
                       </div>
-                      <div className="mt-2 bg-white rounded-xl p-3 shadow-sm">
+                      <div className="mt-2 bg-white rounded-[20px] p-3 shadow-soft">
                         <div className="flex items-center gap-2">
                           <div className="w-10 h-10 bg-saffron rounded-full flex items-center justify-center text-white font-bold">P</div>
                           <div>
@@ -1012,7 +1012,7 @@ export default function LandingPage({ onGetStarted }) {
                           </div>
                         </div>
                       </div>
-                      <div className="mt-2 bg-white rounded-xl p-3 shadow-sm">
+                      <div className="mt-2 bg-white rounded-[20px] p-3 shadow-soft">
                         <div className="flex items-center gap-2">
                           <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold">A</div>
                           <div>
@@ -1175,7 +1175,7 @@ export default function LandingPage({ onGetStarted }) {
 
               <button 
                 onClick={() => onGetStarted('register')}
-                className="mt-8 bg-saffron hover:bg-saffron-dark text-white px-8 py-4 rounded-full font-semibold inline-flex items-center gap-2 transition-all"
+                className="mt-8 bg-saffron-grad hover:brightness-105 text-white px-8 py-4 rounded-full font-semibold inline-flex items-center gap-2 transition-all"
               >
                 Explore All Services <ArrowRight className="w-5 h-5" />
               </button>
@@ -1193,7 +1193,7 @@ export default function LandingPage({ onGetStarted }) {
                 { title: 'Navagraha Shanti', price: '4,500', duration: '2.5 hours', Icon: ZodiacIcon },
                 { title: 'Rudrabhishekam', price: '3,100', duration: '1.5 hours', Icon: ConchIcon },
               ].map((service, i) => (
-                <div key={i} className="bg-white rounded-2xl p-6 shadow-sm border border-orange-100 hover:shadow-md transition-shadow">
+                <div key={i} className="bg-white rounded-[20px] p-6 shadow-soft hover:shadow-md transition-shadow">
                   <service.Icon className="w-12 h-12 mb-3" animate={true} />
                   <h4 className="font-semibold text-gray-800 mb-1">{service.title}</h4>
                   <p className="text-saffron font-bold text-lg mb-1">₹{service.price}</p>
@@ -1290,7 +1290,7 @@ export default function LandingPage({ onGetStarted }) {
                   transition={{ delay: index * 0.1 }}
                 >
                   <div className="flex items-start gap-4 mb-4">
-                    <div className="w-20 h-20 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white text-3xl font-cinzel">
+                    <div className="w-20 h-20 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white text-3xl font-cinzel">
                       {priest.user_name?.charAt(0)}
                     </div>
                     <div className="flex-1">
@@ -1318,7 +1318,7 @@ export default function LandingPage({ onGetStarted }) {
                   
                   <button 
                     onClick={() => onGetStarted('register')}
-                    className="w-full bg-saffron hover:bg-saffron-dark text-white py-3 rounded-full font-medium transition-colors"
+                    className="w-full bg-saffron-grad hover:brightness-105 text-white py-3 rounded-full font-medium transition-colors"
                 >
                   Book Now
                 </button>
@@ -1361,7 +1361,7 @@ export default function LandingPage({ onGetStarted }) {
               {products.map((product, index) => (
                 <motion.div 
                   key={product.id}
-                  className="bg-white rounded-2xl p-4 shadow-sm border border-orange-100 hover:shadow-md transition-shadow"
+                  className="bg-white rounded-[20px] p-4 shadow-soft hover:shadow-md transition-shadow"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -1387,7 +1387,7 @@ export default function LandingPage({ onGetStarted }) {
             <div className="text-center mt-12">
               <button 
                 onClick={() => onGetStarted('register')}
-                className="bg-saffron hover:bg-saffron-dark text-white px-8 py-3 rounded-full font-medium transition-colors inline-flex items-center gap-2"
+                className="bg-saffron-grad hover:brightness-105 text-white px-8 py-3 rounded-full font-medium transition-colors inline-flex items-center gap-2"
               >
                 Browse All Products <ArrowRight className="w-5 h-5" />
               </button>
@@ -1416,7 +1416,7 @@ export default function LandingPage({ onGetStarted }) {
               {festivals.map((festival, index) => (
                 <motion.div 
                   key={festival.id}
-                  className="bg-gradient-to-br from-saffron to-gold rounded-2xl p-6 text-white relative overflow-hidden"
+                  className="bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-2xl p-6 text-white relative overflow-hidden"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -1680,7 +1680,7 @@ export default function LandingPage({ onGetStarted }) {
                   <button
                     type="submit"
                     disabled={feedbackSubmitting}
-                    className="w-full bg-saffron hover:bg-saffron-dark text-white py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                    className="w-full bg-saffron-grad hover:brightness-105 text-white py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                   >
                     {feedbackSubmitting ? (
                       <>Sending...</>

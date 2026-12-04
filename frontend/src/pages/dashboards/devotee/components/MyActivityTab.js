@@ -614,17 +614,17 @@ function TransactionsSection({ isDesktop }) {
     <div>
       {/* Summary Cards */}
       <div className={`grid ${isDesktop ? 'grid-cols-3' : 'grid-cols-3'} gap-3 mb-4`}>
-        <div className="bg-white rounded-xl p-3 shadow-sm border border-orange-100 text-center">
+        <div className="bg-white rounded-[20px] p-3 shadow-soft text-center">
           <ArrowUpRight className="w-4 h-4 text-red-500 mx-auto mb-1" />
           <p className="text-xs text-gray-500">Total Spent</p>
           <p className="text-base font-bold text-gray-800">₹{(data?.total_spent || 0).toLocaleString('en-IN')}</p>
         </div>
-        <div className="bg-white rounded-xl p-3 shadow-sm border border-orange-100 text-center">
+        <div className="bg-white rounded-[20px] p-3 shadow-soft text-center">
           <ArrowDownLeft className="w-4 h-4 text-green-500 mx-auto mb-1" />
           <p className="text-xs text-gray-500">Recharged</p>
           <p className="text-base font-bold text-gray-800">₹{(data?.total_recharged || 0).toLocaleString('en-IN')}</p>
         </div>
-        <div className="bg-white rounded-xl p-3 shadow-sm border border-orange-100 text-center">
+        <div className="bg-white rounded-[20px] p-3 shadow-soft text-center">
           <IndianRupee className="w-4 h-4 text-saffron mx-auto mb-1" />
           <p className="text-xs text-gray-500">Total Txns</p>
           <p className="text-base font-bold text-gray-800">{data?.total || 0}</p>
@@ -660,7 +660,7 @@ function TransactionsSection({ isDesktop }) {
           const TxnIcon = config.icon;
           const isRecharge = txn.type === 'wallet_recharge';
           return (
-            <div key={i} className="bg-white rounded-xl p-3 shadow-sm border border-orange-100 flex items-center gap-3" data-testid={`txn-item-${i}`}>
+            <div key={i} className="bg-white rounded-[20px] p-3 shadow-soft flex items-center gap-3" data-testid={`txn-item-${i}`}>
               <div className={`w-10 h-10 ${config.bg} rounded-xl flex items-center justify-center flex-shrink-0`}>
                 <TxnIcon className={`w-5 h-5 ${config.color}`} />
               </div>
