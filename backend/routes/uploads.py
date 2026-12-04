@@ -1,21 +1,48 @@
 """
 File Upload Routes
-Handles image and video uploads
+Handles image, document and video uploads.
+
+Files are stored in MongoDB GridFS (bucket "uploads"), not on the server's disk,
+because Render's free plan wipes the filesystem on every deploy and restart.
+URLs stay the same: /api/uploads/<filename>.
 """
+from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Request
-from fastapi.responses import FileResponse
-from pathlib import Path
+from fastapi.responses import StreamingResponse
+from motor.motor_asyncio import AsyncIOMotorGridFSBucket
+from gridfs.errors import NoFile
 import uuid
 import os
 
 from auth import get_current_user
+from database import db
 
 router = APIRouter(prefix="/api", tags=["Uploads"])
 
-# Create uploads directory - use relative path that works in both local and Docker
-# On Render, point UPLOADS_DIR at a persistent disk mount (the container filesystem is wiped on every deploy).
-UPLOADS_DIR = Path(os.environ.get("UPLOADS_DIR") or Path(__file__).parent.parent / "uploads")
-UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+# The free Atlas cluster holds 512 MB in total, shared with all app data,
+# so keep size limits modest.
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+MAX_DOCUMENT_BYTES = 10 * 1024 * 1024
+MAX_VIDEO_BYTES = int(os.environ.get("MAX_VIDEO_MB", "20")) * 1024 * 1024
+
+_bucket = None
+
+def get_bucket() -> AsyncIOMotorGridFSBucket:
+    global _bucket
+    if _bucket is None:
+        _bucket = AsyncIOMotorGridFSBucket(db, bucket_name="uploads")
+    return _bucket
+
+async def store_file(filename: str, contents: bytes, content_type: str, user: dict) -> None:
+    await get_bucket().upload_from_stream(
+        filename,
+        contents,
+        metadata={
+            "content_type": content_type,
+            "user_id": str(user.get("_id")),
+            "uploaded_at": datetime.now(timezone.utc),
+        },
+    )
 
 # The stored extension comes from the checked content type, never from the user's
 # filename, so nobody can upload e.g. "x.html" and have it served from our domain.
@@ -55,15 +82,12 @@ async def upload_image(
         raise HTTPException(status_code=400, detail="Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.")
     
     contents = await file.read()
-    if len(contents) > 5 * 1024 * 1024:
+    if len(contents) > MAX_IMAGE_BYTES:
         raise HTTPException(status_code=400, detail="File too large. Maximum size is 5MB.")
     
     ext = EXT_BY_TYPE[file.content_type]
     unique_filename = f"{uuid.uuid4()}.{ext}"
-    file_path = UPLOADS_DIR / unique_filename
-    
-    with open(file_path, "wb") as f:
-        f.write(contents)
+    await store_file(unique_filename, contents, file.content_type, user)
     
     base_url = get_base_url(request)
     image_url = f"{base_url}/api/uploads/{unique_filename}"
@@ -85,15 +109,12 @@ async def upload_document(
         raise HTTPException(status_code=400, detail="Invalid file type. Only PDF, JPEG, PNG, GIF, and WebP are allowed.")
     
     contents = await file.read()
-    if len(contents) > 10 * 1024 * 1024:
+    if len(contents) > MAX_DOCUMENT_BYTES:
         raise HTTPException(status_code=400, detail="File too large. Maximum size is 10MB.")
     
     ext = EXT_BY_TYPE[file.content_type]
     unique_filename = f"doc_{uuid.uuid4()}.{ext}"
-    file_path = UPLOADS_DIR / unique_filename
-    
-    with open(file_path, "wb") as f:
-        f.write(contents)
+    await store_file(unique_filename, contents, file.content_type, user)
     
     base_url = get_base_url(request)
     doc_url = f"{base_url}/api/uploads/{unique_filename}"
@@ -112,15 +133,12 @@ async def upload_video(
         raise HTTPException(status_code=400, detail="Invalid file type. Only MP4, WebM, MOV, AVI, and MPEG are allowed.")
     
     contents = await file.read()
-    if len(contents) > 50 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="File too large. Maximum size is 50MB.")
+    if len(contents) > MAX_VIDEO_BYTES:
+        raise HTTPException(status_code=400, detail=f"File too large. Maximum size is {MAX_VIDEO_BYTES // (1024 * 1024)}MB.")
     
     ext = EXT_BY_TYPE[file.content_type]
     unique_filename = f"video_{uuid.uuid4()}.{ext}"
-    file_path = UPLOADS_DIR / unique_filename
-    
-    with open(file_path, "wb") as f:
-        f.write(contents)
+    await store_file(unique_filename, contents, file.content_type, user)
     
     base_url = get_base_url(request)
     video_url = f"{base_url}/api/uploads/{unique_filename}"
@@ -133,11 +151,25 @@ async def get_uploaded_file(filename: str):
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     if "/" in filename or "\\" in filename or ".." in filename or ext not in TYPE_BY_EXT:
         raise HTTPException(status_code=404, detail="File not found")
-    file_path = UPLOADS_DIR / filename
-    if not file_path.is_file():
+    try:
+        stream = await get_bucket().open_download_stream_by_name(filename)
+    except NoFile:
         raise HTTPException(status_code=404, detail="File not found")
-    return FileResponse(
-        file_path,
+
+    async def chunks():
+        while True:
+            chunk = await stream.readchunk()
+            if not chunk:
+                break
+            yield chunk
+
+    return StreamingResponse(
+        chunks(),
         media_type=TYPE_BY_EXT[ext],
-        headers={"X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox"},
+        headers={
+            "Content-Length": str(stream.length),
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox",
+        },
     )
