@@ -3,12 +3,14 @@ import { motion } from 'framer-motion';
 import { 
   Star, Calendar, ShoppingBag, Sun, ChevronRight, Users, Award, Clock, 
   ArrowRight, Check, Play, Quote, MapPin, Phone, Mail, Send, MessageSquare,
-  Facebook, Twitter, Instagram, Youtube, ChevronDown, Menu, X, ChevronLeft
+  Facebook, Twitter, Instagram, Youtube, ChevronDown, Menu, X, ChevronLeft,
+  UserCheck, Sparkles, Landmark, Music, BookOpen
 } from 'lucide-react';
 import api from '../lib/api';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import LanguageSelector from '../components/LanguageSelector';
+import { Toran, TempleBell, Embers, Diya, PetalDrift, OmDivider } from '../components/ui/devotional';
 
 // Scroll to top function
 const scrollToTop = () => {
@@ -115,7 +117,7 @@ const ImageCarousel = () => {
             opacity: isTransitioning ? 0 : 1
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-maroon/90 via-maroon/70 to-maroon/50" />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(100deg, rgba(62,8,18,0.94) 0%, rgba(122,16,36,0.82) 45%, rgba(122,16,36,0.35) 100%)' }} />
       </div>
       
       {/* Next image - fades in during transition */}
@@ -130,19 +132,19 @@ const ImageCarousel = () => {
             backgroundPosition: CAROUSEL_IMAGES[nextIndex].position || 'top'
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-maroon/90 via-maroon/70 to-maroon/50" />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(100deg, rgba(62,8,18,0.94) 0%, rgba(122,16,36,0.82) 45%, rgba(122,16,36,0.35) 100%)' }} />
       </div>
 
       {/* Navigation Arrows */}
       <button 
         onClick={goPrev}
-        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center transition-all"
+        className="lg:hidden absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-white/10 hover:bg-white/25 border border-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition-all"
       >
         <ChevronLeft className="w-6 h-6 text-white" />
       </button>
       <button 
         onClick={goNext}
-        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center transition-all"
+        className="lg:hidden absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-white/10 hover:bg-white/25 border border-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition-all"
       >
         <ChevronRight className="w-6 h-6 text-white" />
       </button>
@@ -578,9 +580,9 @@ export default function LandingPage({ onGetStarted }) {
       <AartiAnimation />
       
       {/* Navigation - Full Width */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-orange-100">
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16 lg:h-20 max-w-[1920px] mx-auto">
+      <nav className="fixed top-3 left-3 right-3 lg:left-8 lg:right-8 z-50 bg-white/80 backdrop-blur-xl rounded-[22px] shadow-lift border border-white/60">
+        <div className="w-full px-4 sm:px-5">
+          <div className="flex justify-between items-center h-14 lg:h-16 max-w-[1600px] mx-auto">
             {/* Logo - Temple Symbol - Clickable to scroll to top */}
             <button 
               onClick={scrollToTop}
@@ -595,12 +597,12 @@ export default function LandingPage({ onGetStarted }) {
             </button>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-8">
-              <a href="#features" className="text-gray-700 hover:text-saffron transition-colors font-medium">{t('landing.features.priests.title')}</a>
-              <a href="#services" className="text-gray-700 hover:text-saffron transition-colors font-medium">{t('priest.profile.services')}</a>
-              <a href="#priests" className="text-gray-700 hover:text-saffron transition-colors font-medium">{t('nav.priests')}</a>
-              <a href="#marketplace" className="text-gray-700 hover:text-saffron transition-colors font-medium">{t('nav.store')}</a>
-              <a href="#contact" className="text-gray-700 hover:text-saffron transition-colors font-medium">{t('footer.contact')}</a>
+            <div className="hidden lg:flex items-center gap-1">
+              <a href="#features" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('landing.features.priests.title')}</a>
+              <a href="#services" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('priest.profile.services')}</a>
+              <a href="#priests" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('nav.priests')}</a>
+              <a href="#marketplace" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('nav.store')}</a>
+              <a href="#contact" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('footer.contact')}</a>
             </div>
 
             {/* CTA Buttons */}
@@ -609,7 +611,7 @@ export default function LandingPage({ onGetStarted }) {
               <button onClick={() => onGetStarted('login')} className="text-maroon font-medium hover:text-saffron transition-colors">
                 {t('auth.login')}
               </button>
-              <button onClick={() => onGetStarted('register')} className="bg-saffron-grad hover:brightness-105 text-white px-6 py-2.5 rounded-full font-medium transition-colors">
+              <button onClick={() => onGetStarted('register')} className="bg-saffron-grad hover:brightness-105 text-white px-6 py-2.5 rounded-full font-semibold shadow-soft transition-all active:scale-95">
                 {t('landing.hero.cta')}
               </button>
             </div>
@@ -626,7 +628,7 @@ export default function LandingPage({ onGetStarted }) {
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="lg:hidden bg-white border-t border-orange-100 px-4 py-6"
+            className="lg:hidden border-t border-line px-4 py-5"
           >
             <div className="space-y-4">
               <a href="#features" className="block text-gray-700 font-medium">{t('nav.home')}</a>
@@ -649,237 +651,16 @@ export default function LandingPage({ onGetStarted }) {
         )}
       </nav>
 
-      {/* Falling Flowers Animation - Sides Only */}
-      {/* Rose Petals - Left Side */}
-      {[...Array(6)].map((_, i) => (
-        <motion.div
-          key={`rose-left-${i}`}
-          className="fixed pointer-events-none z-20"
-          initial={{ 
-            top: -30, 
-            left: `${2 + Math.random() * 15}%`,
-            rotate: Math.random() * 360,
-          }}
-          animate={{ 
-            top: '110%',
-            rotate: [0, 180, 360, 540],
-            x: [0, Math.sin(i) * 40, Math.cos(i) * -30, 0],
-          }}
-          transition={{ 
-            duration: 12 + Math.random() * 6,
-            repeat: Infinity,
-            delay: i * 1.5,
-            ease: "linear"
-          }}
-        >
-          <svg viewBox="0 0 30 35" className="w-6 h-7" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.15))' }}>
-            <defs>
-              <linearGradient id={`lpRoseL${i}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFB6C1" />
-                <stop offset="50%" stopColor="#FF69B4" />
-                <stop offset="100%" stopColor="#DB7093" />
-              </linearGradient>
-            </defs>
-            <path d="M15 2 Q22 8 20 18 Q18 28 15 32 Q12 28 10 18 Q8 8 15 2" fill={`url(#lpRoseL${i})`} opacity="0.65" />
-          </svg>
-        </motion.div>
-      ))}
-      
-      {/* Rose Petals - Right Side */}
-      {[...Array(6)].map((_, i) => (
-        <motion.div
-          key={`rose-right-${i}`}
-          className="fixed pointer-events-none z-20"
-          initial={{ 
-            top: -30, 
-            left: `${83 + Math.random() * 15}%`,
-            rotate: Math.random() * 360,
-          }}
-          animate={{ 
-            top: '110%',
-            rotate: [0, 180, 360, 540],
-            x: [0, Math.sin(i) * -40, Math.cos(i) * 30, 0],
-          }}
-          transition={{ 
-            duration: 12 + Math.random() * 6,
-            repeat: Infinity,
-            delay: i * 1.5 + 0.5,
-            ease: "linear"
-          }}
-        >
-          <svg viewBox="0 0 30 35" className="w-6 h-7" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.15))' }}>
-            <defs>
-              <linearGradient id={`lpRoseR${i}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFB6C1" />
-                <stop offset="50%" stopColor="#FF69B4" />
-                <stop offset="100%" stopColor="#DB7093" />
-              </linearGradient>
-            </defs>
-            <path d="M15 2 Q22 8 20 18 Q18 28 15 32 Q12 28 10 18 Q8 8 15 2" fill={`url(#lpRoseR${i})`} opacity="0.65" />
-          </svg>
-        </motion.div>
-      ))}
-      
-      {/* Marigold Flowers - Left Side */}
-      {[...Array(4)].map((_, i) => (
-        <motion.div
-          key={`marigold-left-${i}`}
-          className="fixed pointer-events-none z-20"
-          initial={{ 
-            top: -40, 
-            left: `${3 + Math.random() * 14}%`,
-            rotate: 0,
-            scale: 0.7 + Math.random() * 0.3,
-          }}
-          animate={{ 
-            top: '115%',
-            rotate: [0, 120, 240, 360],
-            x: [0, 30, -15, 0],
-          }}
-          transition={{ 
-            duration: 16 + Math.random() * 6,
-            repeat: Infinity,
-            delay: i * 2.5 + 2,
-            ease: "linear"
-          }}
-        >
-          <svg viewBox="0 0 50 50" className="w-9 h-9" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))' }}>
-            {[...Array(12)].map((_, j) => (
-              <ellipse 
-                key={j}
-                cx="25" cy="8" rx="5" ry="9" 
-                fill={j % 2 === 0 ? '#FFD700' : '#FFA500'}
-                transform={`rotate(${j * 30} 25 25)`}
-                opacity="0.8"
-              />
-            ))}
-            <circle cx="25" cy="25" r="6" fill="#FF8C00" />
-          </svg>
-        </motion.div>
-      ))}
-      
-      {/* Marigold Flowers - Right Side */}
-      {[...Array(4)].map((_, i) => (
-        <motion.div
-          key={`marigold-right-${i}`}
-          className="fixed pointer-events-none z-20"
-          initial={{ 
-            top: -40, 
-            left: `${83 + Math.random() * 14}%`,
-            rotate: 0,
-            scale: 0.7 + Math.random() * 0.3,
-          }}
-          animate={{ 
-            top: '115%',
-            rotate: [0, 120, 240, 360],
-            x: [0, -30, 15, 0],
-          }}
-          transition={{ 
-            duration: 16 + Math.random() * 6,
-            repeat: Infinity,
-            delay: i * 2.5 + 3,
-            ease: "linear"
-          }}
-        >
-          <svg viewBox="0 0 50 50" className="w-9 h-9" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))' }}>
-            {[...Array(12)].map((_, j) => (
-              <ellipse 
-                key={j}
-                cx="25" cy="8" rx="5" ry="9" 
-                fill={j % 2 === 0 ? '#FFD700' : '#FFA500'}
-                transform={`rotate(${j * 30} 25 25)`}
-                opacity="0.8"
-              />
-            ))}
-            <circle cx="25" cy="25" r="6" fill="#FF8C00" />
-          </svg>
-        </motion.div>
-      ))}
-      
-      {/* Jasmine Flowers - Left Side */}
-      {[...Array(5)].map((_, i) => (
-        <motion.div
-          key={`jasmine-left-${i}`}
-          className="fixed pointer-events-none z-20"
-          initial={{ 
-            top: -25, 
-            left: `${4 + Math.random() * 13}%`,
-            rotate: Math.random() * 180,
-          }}
-          animate={{ 
-            top: '112%',
-            rotate: [0, 90, 180, 270, 360],
-            x: [0, 25, -15, 0],
-          }}
-          transition={{ 
-            duration: 14 + Math.random() * 5,
-            repeat: Infinity,
-            delay: i * 2 + 1,
-            ease: "linear"
-          }}
-        >
-          <svg viewBox="0 0 30 30" className="w-5 h-5" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}>
-            {[...Array(5)].map((_, j) => (
-              <ellipse 
-                key={j}
-                cx="15" cy="7" rx="4" ry="6" 
-                fill="white"
-                stroke="#F5F5DC"
-                strokeWidth="0.5"
-                transform={`rotate(${j * 72} 15 15)`}
-                opacity="0.85"
-              />
-            ))}
-            <circle cx="15" cy="15" r="3" fill="#FFFACD" />
-            <circle cx="15" cy="15" r="1.5" fill="#FFD700" />
-          </svg>
-        </motion.div>
-      ))}
-      
-      {/* Jasmine Flowers - Right Side */}
-      {[...Array(5)].map((_, i) => (
-        <motion.div
-          key={`jasmine-right-${i}`}
-          className="fixed pointer-events-none z-20"
-          initial={{ 
-            top: -25, 
-            left: `${83 + Math.random() * 13}%`,
-            rotate: Math.random() * 180,
-          }}
-          animate={{ 
-            top: '112%',
-            rotate: [0, 90, 180, 270, 360],
-            x: [0, -25, 15, 0],
-          }}
-          transition={{ 
-            duration: 14 + Math.random() * 5,
-            repeat: Infinity,
-            delay: i * 2 + 1.5,
-            ease: "linear"
-          }}
-        >
-          <svg viewBox="0 0 30 30" className="w-5 h-5" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.1))' }}>
-            {[...Array(5)].map((_, j) => (
-              <ellipse 
-                key={j}
-                cx="15" cy="7" rx="4" ry="6" 
-                fill="white"
-                stroke="#F5F5DC"
-                strokeWidth="0.5"
-                transform={`rotate(${j * 72} 15 15)`}
-                opacity="0.85"
-              />
-            ))}
-            <circle cx="15" cy="15" r="3" fill="#FFFACD" />
-            <circle cx="15" cy="15" r="1.5" fill="#FFD700" />
-          </svg>
-        </motion.div>
-      ))}
-
       {/* Hero Section - Full Width with Image Carousel */}
-      <section className="relative min-h-screen flex items-center pt-20 w-full">
+      <section className="relative min-h-screen flex items-center pt-24 w-full overflow-hidden">
+        <div className="pointer-events-none absolute -left-40 top-1/2 z-[1] h-[720px] w-[720px] -translate-y-1/2 opacity-60 animate-spin-slower" style={{ backgroundImage: 'repeating-radial-gradient(circle, rgba(255,197,61,0.16) 0 1px, transparent 1px 26px), conic-gradient(from 0deg, rgba(255,197,61,0.10) 0 6deg, transparent 6deg 22.5deg)', WebkitMaskImage: 'radial-gradient(circle, black 30%, transparent 68%)', maskImage: 'radial-gradient(circle, black 30%, transparent 68%)' }} />
         {/* Image Carousel Background */}
         <ImageCarousel />
+        <Embers count={26} className="z-[2]" />
+        <PetalDrift count={9} className="z-[2]" />
+        <Toran strands={13} className="absolute inset-x-0 top-0 z-[3] pt-[74px] lg:pt-[82px] opacity-95" />
+        <TempleBell className="absolute left-[6%] top-[76px] z-[4] hidden md:block" size={44} />
+        <TempleBell className="absolute right-[6%] top-[76px] z-[4] hidden md:block" size={44} delay={1.1} />
         
         <div className="relative z-10 w-full px-4 sm:px-8 lg:px-16 py-20">
           <div className="max-w-[1920px] mx-auto">
@@ -889,13 +670,13 @@ export default function LandingPage({ onGetStarted }) {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8 }}
               >
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
+                <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur-md rounded-full pl-2 pr-4 py-1.5 mb-6 shadow-soft">
                   <OmIcon className="w-5 h-5" animate={false} />
-                  <span className="text-white/90 text-sm">Your Complete Spiritual Ecosystem</span>
+                  <span className="text-white/90 text-sm font-semibold tracking-wide">Your Complete Spiritual Ecosystem</span>
                 </div>
                 
                 <h1 className="font-cinzel text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                  Connect with the <span className="text-gold">Divine</span> from Anywhere
+                  Connect with the <span className="bg-gold-grad bg-clip-text text-transparent" style={{ WebkitBackgroundClip: 'text' }}>Divine</span> from Anywhere
                 </h1>
                 
                 <p className="text-lg text-white/80 mb-8 max-w-xl">
@@ -906,32 +687,26 @@ export default function LandingPage({ onGetStarted }) {
                 <div className="flex flex-col sm:flex-row gap-4">
                   <button 
                     onClick={() => onGetStarted('register')}
-                    className="bg-gold hover:bg-gold-dark text-maroon px-8 py-4 rounded-full font-semibold inline-flex items-center justify-center gap-2 transition-all shadow-lg hover:shadow-xl"
+                    className="bg-saffron-grad text-white px-8 py-4 rounded-full font-bold inline-flex items-center justify-center gap-2 transition-all shadow-[0_14px_28px_rgba(230,62,46,0.45)] hover:-translate-y-0.5 active:scale-95"
                   >
                     Start Your Journey <ArrowRight className="w-5 h-5" />
                   </button>
                   <a 
                     href="#how-it-works"
-                    className="border-2 border-white/50 text-white hover:bg-white/10 px-8 py-4 rounded-full font-medium inline-flex items-center justify-center gap-2 transition-all"
+                    className="bg-white/10 border border-white/25 backdrop-blur-md text-white hover:bg-white/20 px-8 py-4 rounded-full font-semibold inline-flex items-center justify-center gap-2 transition-all"
                   >
                     <Play className="w-5 h-5" /> See How It Works
                   </a>
                 </div>
 
                 {/* Stats */}
-                <div className="grid grid-cols-3 gap-6 mt-12 pt-8 border-t border-white/20">
-                  <div>
-                    <p className="text-3xl font-bold text-gold">500+</p>
-                    <p className="text-white/70 text-sm">Verified Priests</p>
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold text-gold">10K+</p>
-                    <p className="text-white/70 text-sm">Poojas Completed</p>
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold text-gold">50K+</p>
-                    <p className="text-white/70 text-sm">Happy Devotees</p>
-                  </div>
+                <div className="grid grid-cols-3 gap-3 mt-12 max-w-lg">
+                  {[['500+', 'Verified Priests'], ['10K+', 'Poojas Completed'], ['50K+', 'Happy Devotees']].map(([n, l]) => (
+                    <div key={l} className="rounded-[20px] bg-white/10 border border-white/15 backdrop-blur-md px-4 py-3">
+                      <p className="text-2xl lg:text-3xl font-extrabold text-gold">{n}</p>
+                      <p className="text-white/70 text-xs lg:text-sm">{l}</p>
+                    </div>
+                  ))}
                 </div>
               </motion.div>
 
@@ -946,7 +721,7 @@ export default function LandingPage({ onGetStarted }) {
                 {/* Left floating badges */}
                 <div className="flex flex-col gap-6 mr-6">
                   <motion.div 
-                    className="bg-white rounded-2xl px-4 py-3 shadow-xl border border-saffron/20"
+                    className="bg-white/90 backdrop-blur-md rounded-[20px] px-4 py-3 shadow-lift"
                     animate={{ y: [0, -10, 0], x: [0, 3, 0] }}
                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                   >
@@ -959,7 +734,7 @@ export default function LandingPage({ onGetStarted }) {
                   </motion.div>
                   
                   <motion.div 
-                    className="bg-white rounded-2xl px-4 py-3 shadow-xl border border-purple-200"
+                    className="bg-white/90 backdrop-blur-md rounded-[20px] px-4 py-3 shadow-lift"
                     animate={{ y: [0, -8, 0], x: [0, -2, 0] }}
                     transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 1 }}
                   >
@@ -972,54 +747,41 @@ export default function LandingPage({ onGetStarted }) {
                   </motion.div>
                 </div>
 
-                {/* Phone Mockup */}
-                <div className="w-72 h-[580px] bg-gray-900 rounded-[3rem] p-3 shadow-2xl flex-shrink-0">
-                  <div className="w-full h-full bg-cream rounded-[2.5rem] overflow-hidden">
-                    <div className="p-4">
-                      <p className="text-gray-500 text-xs">Namaste,</p>
-                      <p className="font-cinzel text-lg font-bold text-maroon">Welcome to Divine</p>
-                      
-                      {/* Service Icons */}
-                      <div className="grid grid-cols-4 gap-2 mt-4">
-                        <div className="bg-white rounded-xl p-2.5 text-center shadow-sm">
-                          <BellIcon className="w-5 h-5 mx-auto" animate={false} />
-                          <span className="text-[9px] text-gray-500">Pooja</span>
+                {/* Phone Mockup: a small copy of the app's home screen */}
+                <div className="relative w-[300px] h-[610px] rounded-[3rem] p-2.5 flex-shrink-0 bg-gradient-to-b from-[#2b1a17] to-[#120a08] shadow-[0_40px_80px_rgba(0,0,0,0.45)] ring-1 ring-white/10">
+                  <div className="absolute left-1/2 top-4 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
+                  <div className="w-full h-full bg-canvas rounded-[2.4rem] overflow-hidden px-3 pt-10 text-left">
+                    <div className="relative overflow-hidden rounded-[20px] bg-saffron-grad p-3.5 text-white shadow-[0_10px_20px_rgba(230,62,46,0.35)]">
+                      <span className="absolute right-2 top-0 text-[38px] leading-none text-white/95">ॐ</span>
+                      <p className="font-cinzel text-[15px] font-bold leading-tight">Namaste, Lakshmi 🙏</p>
+                      <p className="text-[10px] text-white/85">May your day be blessed</p>
+                    </div>
+                    <div className="mt-3 grid grid-cols-4 gap-1">
+                      {[[UserCheck, 'Priests', 'text-saffron'], [Sparkles, 'Astrology', 'text-iris'], [ShoppingBag, 'Store', 'text-peacock'], [Landmark, 'Temples', 'text-lotus']].map(([I, l, c]) => (
+                        <div key={l} className="flex flex-col items-center gap-1">
+                          <span className={`icon-bubble ${c} h-10 w-10`}><I className="h-4 w-4" /></span>
+                          <span className="text-[9px] font-semibold text-ink">{l}</span>
                         </div>
-                        <div className="bg-white rounded-xl p-2.5 text-center shadow-sm">
-                          <ZodiacIcon className="w-5 h-5 mx-auto" animate={false} />
-                          <span className="text-[9px] text-gray-500">Astro</span>
+                      ))}
+                    </div>
+                    <p className="mt-3 mb-1.5 flex items-center gap-1.5 font-cinzel text-[11px] font-bold text-ink"><span className="inline-block h-3 w-1 rounded-full bg-saffron-grad" />Explore</p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[['bg-temple-grad', Play, 'Live Darshan'], ['bg-saffron-grad', Music, 'Bhakti Library'], ['bg-cosmic-grad', Sun, 'Kundali'], ['bg-[linear-gradient(135deg,#2FC2B4,#0B6E6A)]', BookOpen, 'Scriptures']].map(([g, I, l]) => (
+                        <div key={l} className={`${g} relative overflow-hidden rounded-[14px] p-2 text-white`}>
+                          <span className="absolute -right-3 -top-3 h-10 w-10 rounded-full bg-white/15" />
+                          <I className="h-3.5 w-3.5" />
+                          <p className="mt-3 text-[10px] font-bold">{l}</p>
                         </div>
-                        <div className="bg-white rounded-xl p-2.5 text-center shadow-sm">
-                          <CartIcon className="w-5 h-5 mx-auto" animate={false} />
-                          <span className="text-[9px] text-gray-500">Shop</span>
-                        </div>
-                        <div className="bg-white rounded-xl p-2.5 text-center shadow-sm">
-                          <TempleIcon className="w-5 h-5 mx-auto" animate={false} />
-                          <span className="text-[9px] text-gray-500">Temple</span>
-                        </div>
-                      </div>
-                      
-                      <div className="mt-3 bg-gradient-to-r from-saffron-light via-saffron to-sindoor rounded-xl p-3 text-white">
-                        <p className="text-xs opacity-80">Next Festival</p>
-                        <p className="font-semibold text-sm">Maha Shivaratri</p>
-                      </div>
-                      <div className="mt-2 bg-white rounded-[20px] p-3 shadow-soft">
-                        <div className="flex items-center gap-2">
-                          <div className="w-10 h-10 bg-saffron rounded-full flex items-center justify-center text-white font-bold">P</div>
-                          <div>
-                            <p className="font-semibold text-sm text-gray-800">Pandit Sharma</p>
-                            <p className="text-xs text-gray-500">Vedic Rituals • 4.9★</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="mt-2 bg-white rounded-[20px] p-3 shadow-soft">
-                        <div className="flex items-center gap-2">
-                          <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold">A</div>
-                          <div>
-                            <p className="font-semibold text-sm text-gray-800">Astrologer Raj</p>
-                            <p className="text-xs text-gray-500">Vedic Astrology • Online</p>
-                          </div>
-                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-3 mb-1.5 flex items-center gap-1.5 font-cinzel text-[11px] font-bold text-ink"><span className="inline-block h-3 w-1 rounded-full bg-saffron-grad" />Today&apos;s Panchang</p>
+                    <div className="rounded-[16px] bg-temple-grad p-3 text-white shadow-temple">
+                      <div className="flex items-center justify-between text-[10px] font-extrabold"><span>Friday · Kartika</span><span className="rounded-full bg-gold/20 px-1.5 text-gold">Ekadashi</span></div>
+                      <div className="mt-2 grid grid-cols-2 gap-1 text-[9px]">
+                        <div><p className="text-white/60">NAKSHATRA</p><p className="font-bold">Swati</p></div>
+                        <div><p className="text-white/60">YOGA</p><p className="font-bold">Sukarman</p></div>
+                        <div><p className="text-white/60">SUNRISE</p><p className="font-bold">06:15</p></div>
+                        <div><p className="text-white/60">SUNSET</p><p className="font-bold">18:30</p></div>
                       </div>
                     </div>
                   </div>
@@ -1028,7 +790,7 @@ export default function LandingPage({ onGetStarted }) {
                 {/* Right floating badges */}
                 <div className="flex flex-col gap-6 ml-6">
                   <motion.div 
-                    className="bg-white rounded-2xl px-4 py-3 shadow-xl border border-maroon/20"
+                    className="bg-white/90 backdrop-blur-md rounded-[20px] px-4 py-3 shadow-lift"
                     animate={{ y: [0, 8, 0], x: [0, -3, 0] }}
                     transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
                   >
@@ -1041,7 +803,7 @@ export default function LandingPage({ onGetStarted }) {
                   </motion.div>
                   
                   <motion.div 
-                    className="bg-white rounded-2xl px-4 py-3 shadow-xl border border-green-200"
+                    className="bg-white/90 backdrop-blur-md rounded-[20px] px-4 py-3 shadow-lift"
                     animate={{ y: [0, 10, 0], x: [0, 2, 0] }}
                     transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
                   >
@@ -1070,7 +832,7 @@ export default function LandingPage({ onGetStarted }) {
       </section>
 
       {/* Features Section - Full Width */}
-      <section id="features" className="py-24 bg-white w-full">
+      <section id="features" className="py-24 bg-canvas w-full">
         <div className="w-full px-4 sm:px-8 lg:px-16">
           <div className="max-w-[1920px] mx-auto">
             <motion.div 
@@ -1079,8 +841,9 @@ export default function LandingPage({ onGetStarted }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-saffron font-medium">WHY CHOOSE DIVINE</span>
-              <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-maroon mt-2 mb-4">
+              <OmDivider className="mb-4" />
+              <span className="chip bg-saffron/10 text-saffron-dark tracking-widest">WHY CHOOSE DIVINE</span>
+              <h2 className="font-cinzel text-3xl md:text-[44px] md:leading-tight font-bold text-ink mt-4 mb-4">
                 Everything You Need for Your Spiritual Journey
               </h2>
               <p className="text-gray-600 max-w-2xl mx-auto">
@@ -1094,39 +857,39 @@ export default function LandingPage({ onGetStarted }) {
                   icon: BellIcon, 
                   title: 'Verified Priests', 
                   desc: 'All priests are thoroughly verified with experience validation and background checks.',
-                  color: 'bg-gradient-to-br from-saffron to-orange-400'
+                  color: 'bg-saffron-grad'
                 },
                 { 
                   icon: ZodiacIcon, 
                   title: 'Personalized Astrology', 
                   desc: 'Get daily horoscopes, birth chart analysis, and personalized cosmic insights.',
-                  color: 'bg-gradient-to-br from-indigo-500 to-purple-500'
+                  color: 'bg-cosmic-grad'
                 },
                 { 
                   icon: CartIcon, 
                   title: 'Authentic Products', 
                   desc: 'Shop quality pooja items, idols, and spiritual products from trusted sellers.',
-                  color: 'bg-gradient-to-br from-gold to-amber-500'
+                  color: 'bg-gold-grad'
                 },
                 { 
                   icon: TempleIcon, 
                   title: 'Temple Directory', 
                   desc: 'Discover temples near you and plan your spiritual pilgrimages.',
-                  color: 'bg-gradient-to-br from-maroon to-red-700'
+                  color: 'bg-temple-grad'
                 },
               ].map((feature, index) => (
                 <motion.div 
                   key={index}
-                  className="text-center p-6 rounded-2xl hover:bg-cream/50 transition-colors"
+                  className="group text-center p-7 rounded-[24px] bg-white shadow-soft hover:shadow-lift hover:-translate-y-1 transition-all duration-300"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <div className={`${feature.color} w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg`}>
+                  <div className={`${feature.color} w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5 shadow-soft ring-8 ring-cream transition-transform duration-300 group-hover:scale-105`}>
                     <feature.icon className="w-10 h-10" animate={true} />
                   </div>
-                  <h3 className="font-cinzel text-xl font-semibold text-maroon mb-2">{feature.title}</h3>
+                  <h3 className="font-cinzel text-xl font-bold text-ink mb-2">{feature.title}</h3>
                   <p className="text-gray-600 text-sm">{feature.desc}</p>
                 </motion.div>
               ))}
@@ -1136,7 +899,7 @@ export default function LandingPage({ onGetStarted }) {
       </section>
 
       {/* Services Section - Full Width */}
-      <section id="services" className="py-24 bg-gradient-to-b from-cream to-parchment w-full">
+      <section id="services" className="py-24 bg-white w-full">
         <div className="w-full px-4 sm:px-8 lg:px-16">
           <div className="max-w-[1920px] mx-auto">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -1145,8 +908,9 @@ export default function LandingPage({ onGetStarted }) {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
               >
-                <span className="text-saffron font-medium">OUR SERVICES</span>
-                <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-maroon mt-2 mb-6">
+                <OmDivider className="mb-4" />
+                <span className="chip bg-saffron/10 text-saffron-dark tracking-widest">OUR SERVICES</span>
+                <h2 className="font-cinzel text-3xl md:text-[44px] md:leading-tight font-bold text-ink mt-4 mb-6">
                   Complete Spiritual Services at Your Fingertips
                 </h2>
                 <p className="text-gray-600 mb-8">
@@ -1162,8 +926,8 @@ export default function LandingPage({ onGetStarted }) {
                   { title: 'Pooja Kit Delivery', desc: 'Get all required items delivered to your doorstep' },
                 ].map((service, i) => (
                   <div key={i} className="flex items-start gap-4">
-                    <div className="w-6 h-6 bg-saffron/20 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                      <Check className="w-4 h-4 text-saffron" />
+                    <div className="w-7 h-7 bg-saffron-grad rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 shadow-soft">
+                      <Check className="w-4 h-4 text-white" strokeWidth={3} />
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-800">{service.title}</h4>
@@ -1193,10 +957,10 @@ export default function LandingPage({ onGetStarted }) {
                 { title: 'Navagraha Shanti', price: '4,500', duration: '2.5 hours', Icon: ZodiacIcon },
                 { title: 'Rudrabhishekam', price: '3,100', duration: '1.5 hours', Icon: ConchIcon },
               ].map((service, i) => (
-                <div key={i} className="bg-white rounded-[20px] p-6 shadow-soft hover:shadow-md transition-shadow">
+                <div key={i} className="bg-canvas rounded-[24px] p-6 shadow-soft hover:shadow-lift hover:-translate-y-1 transition-all">
                   <service.Icon className="w-12 h-12 mb-3" animate={true} />
                   <h4 className="font-semibold text-gray-800 mb-1">{service.title}</h4>
-                  <p className="text-saffron font-bold text-lg mb-1">₹{service.price}</p>
+                  <p className="font-extrabold text-lg mb-1 text-saffron-dark">₹{service.price}</p>
                   <p className="text-gray-500 text-sm flex items-center gap-1">
                     <Clock className="w-3 h-3" /> {service.duration}
                   </p>
@@ -1209,7 +973,9 @@ export default function LandingPage({ onGetStarted }) {
       </section>
 
       {/* How It Works - Full Width */}
-      <section id="how-it-works" className="py-24 bg-maroon w-full">
+      <section id="how-it-works" className="py-24 bg-temple-grad w-full relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-40 -top-40 h-[560px] w-[560px] mandala-bg animate-spin-slower" />
+        <Embers count={14} />
         <div className="w-full px-4 sm:px-8 lg:px-16">
           <div className="max-w-[1920px] mx-auto">
             <motion.div 
@@ -1218,8 +984,9 @@ export default function LandingPage({ onGetStarted }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-gold font-medium">HOW IT WORKS</span>
-              <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-white mt-2 mb-4">
+              <OmDivider light className="mb-4" />
+              <span className="chip bg-gold/15 text-gold tracking-widest">HOW IT WORKS</span>
+              <h2 className="font-cinzel text-3xl md:text-[44px] md:leading-tight font-bold text-white mt-4 mb-4">
                 Simple Steps to Spiritual Services
               </h2>
             </motion.div>
@@ -1233,13 +1000,13 @@ export default function LandingPage({ onGetStarted }) {
               ].map((item, i) => (
                 <motion.div 
                   key={i}
-                  className="text-center relative"
+                  className="text-center relative rounded-[24px] bg-white/[0.07] border border-white/10 backdrop-blur-md p-6"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
                 >
-                  <div className="w-16 h-16 mx-auto mb-4 bg-white/10 rounded-2xl flex items-center justify-center">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-white/10 rounded-full ring-1 ring-gold/30 flex items-center justify-center">
                     {typeof item.Icon === 'function' && item.Icon.name.includes('Icon') ? 
                       <item.Icon className="w-8 h-8" animate={false} /> : 
                       <item.Icon className="w-8 h-8 text-gold" />
@@ -1249,7 +1016,7 @@ export default function LandingPage({ onGetStarted }) {
                   <h4 className="font-cinzel text-xl font-semibold text-white mb-2">{item.title}</h4>
                   <p className="text-white/70 text-sm">{item.desc}</p>
                   {i < 3 && (
-                  <div className="hidden md:block absolute top-8 right-0 translate-x-1/2">
+                  <div className="hidden md:block absolute top-1/2 -right-4 translate-x-1/2 -translate-y-1/2 z-10">
                     <ArrowRight className="w-6 h-6 text-white/30" />
                   </div>
                 )}
@@ -1261,7 +1028,7 @@ export default function LandingPage({ onGetStarted }) {
       </section>
 
       {/* Featured Priests - Full Width */}
-      <section id="priests" className="py-24 bg-white w-full">
+      <section id="priests" className="py-24 bg-canvas w-full">
         <div className="w-full px-4 sm:px-8 lg:px-16">
           <div className="max-w-[1920px] mx-auto">
             <motion.div 
@@ -1270,8 +1037,9 @@ export default function LandingPage({ onGetStarted }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-saffron font-medium">MEET OUR PRIESTS</span>
-              <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-maroon mt-2 mb-4">
+              <OmDivider className="mb-4" />
+              <span className="chip bg-saffron/10 text-saffron-dark tracking-widest">MEET OUR PRIESTS</span>
+              <h2 className="font-cinzel text-3xl md:text-[44px] md:leading-tight font-bold text-ink mt-4 mb-4">
                 Verified & Experienced Pandits
               </h2>
               <p className="text-gray-600 max-w-2xl mx-auto">
@@ -1283,7 +1051,7 @@ export default function LandingPage({ onGetStarted }) {
               {priests.map((priest, index) => (
                 <motion.div 
                   key={priest.id}
-                  className="bg-cream rounded-2xl p-6 border border-orange-100"
+                  className="bg-white rounded-[24px] p-6 shadow-soft hover:shadow-lift hover:-translate-y-1 transition-all"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -1295,7 +1063,7 @@ export default function LandingPage({ onGetStarted }) {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-cinzel font-semibold text-maroon">{priest.user_name}</h4>
+                        <h4 className="font-bold text-ink">{priest.user_name}</h4>
                         {priest.is_verified && <Award className="w-4 h-4 text-green-500" />}
                       </div>
                       <div className="flex items-center gap-1 text-sm text-gray-600 mb-2">
@@ -1308,7 +1076,7 @@ export default function LandingPage({ onGetStarted }) {
                   
                   <div className="flex flex-wrap gap-2 mb-4">
                     {priest.specializations?.slice(0, 3).map((spec, i) => (
-                      <span key={i} className="bg-orange-100 text-saffron-dark text-xs px-3 py-1 rounded-full">
+                      <span key={i} className="chip bg-saffron/10 text-saffron-dark">
                         {spec}
                       </span>
                     ))}
@@ -1339,7 +1107,7 @@ export default function LandingPage({ onGetStarted }) {
       </section>
 
       {/* Marketplace Preview - Full Width */}
-      <section id="marketplace" className="py-24 bg-gradient-to-b from-cream to-parchment w-full">
+      <section id="marketplace" className="py-24 bg-white w-full">
         <div className="w-full px-4 sm:px-8 lg:px-16">
           <div className="max-w-[1920px] mx-auto">
             <motion.div 
@@ -1348,8 +1116,9 @@ export default function LandingPage({ onGetStarted }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-saffron font-medium">POOJA MARKETPLACE</span>
-              <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-maroon mt-2 mb-4">
+              <OmDivider className="mb-4" />
+              <span className="chip bg-saffron/10 text-saffron-dark tracking-widest">POOJA MARKETPLACE</span>
+              <h2 className="font-cinzel text-3xl md:text-[44px] md:leading-tight font-bold text-ink mt-4 mb-4">
                 Authentic Pooja Essentials
               </h2>
               <p className="text-gray-600 max-w-2xl mx-auto">
@@ -1361,13 +1130,13 @@ export default function LandingPage({ onGetStarted }) {
               {products.map((product, index) => (
                 <motion.div 
                   key={product.id}
-                  className="bg-white rounded-[20px] p-4 shadow-soft hover:shadow-md transition-shadow"
+                  className="bg-canvas rounded-[24px] p-3 shadow-soft hover:shadow-lift hover:-translate-y-1 transition-all"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <div className="aspect-square bg-orange-50 rounded-xl mb-3 flex items-center justify-center overflow-hidden">
+                  <div className="aspect-square bg-cream rounded-[18px] mb-3 flex items-center justify-center overflow-hidden">
                     {product.images?.[0] ? (
                       <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
                     ) : (
@@ -1379,7 +1148,7 @@ export default function LandingPage({ onGetStarted }) {
                     <Star className="w-3 h-3 text-gold fill-gold" />
                     <span className="text-xs text-gray-500">{product.rating}</span>
                   </div>
-                  <p className="text-saffron font-bold">₹{product.price}</p>
+                  <p className="font-extrabold text-saffron-dark">₹{product.price}</p>
                 </motion.div>
               ))}
             </div>
@@ -1397,7 +1166,7 @@ export default function LandingPage({ onGetStarted }) {
       </section>
 
       {/* Upcoming Festivals - Full Width */}
-      <section className="py-24 bg-white w-full">
+      <section className="py-24 bg-canvas w-full">
         <div className="w-full px-4 sm:px-8 lg:px-16">
           <div className="max-w-[1920px] mx-auto">
             <motion.div 
@@ -1406,8 +1175,9 @@ export default function LandingPage({ onGetStarted }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-saffron font-medium">FESTIVAL CALENDAR</span>
-            <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-maroon mt-2 mb-4">
+            <OmDivider className="mb-4" />
+            <span className="chip bg-saffron/10 text-saffron-dark tracking-widest">FESTIVAL CALENDAR</span>
+            <h2 className="font-cinzel text-3xl md:text-[44px] md:leading-tight font-bold text-ink mt-4 mb-4">
               Upcoming Hindu Festivals
             </h2>
           </motion.div>
@@ -1416,7 +1186,7 @@ export default function LandingPage({ onGetStarted }) {
               {festivals.map((festival, index) => (
                 <motion.div 
                   key={festival.id}
-                  className="bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-2xl p-6 text-white relative overflow-hidden"
+                  className={`${['bg-saffron-grad', 'bg-temple-grad', 'bg-[linear-gradient(135deg,#E84A8A,#A3283C)]', 'bg-cosmic-grad'][index % 4]} rounded-[24px] p-6 text-white relative overflow-hidden shadow-soft hover:-translate-y-1 transition-transform`}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -1437,7 +1207,9 @@ export default function LandingPage({ onGetStarted }) {
       </section>
 
       {/* CTA Section - Full Width */}
-      <section className="py-24 bg-maroon relative overflow-hidden w-full">
+      <section className="py-24 bg-saffron-grad relative overflow-hidden w-full">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 mandala-bg animate-spin-slower" />
+        <PetalDrift count={12} />
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-10 left-10"><OmIcon className="w-32 h-32" animate={false} /></div>
           <div className="absolute bottom-10 right-10"><DiyaIcon className="w-32 h-32" animate={false} /></div>
@@ -1448,6 +1220,9 @@ export default function LandingPage({ onGetStarted }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
+            <div className="mb-8 flex items-end justify-center gap-6 sm:gap-10">
+              {[44, 52, 64, 52, 44].map((sz, i) => <Diya key={i} size={sz} />)}
+            </div>
             <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-white mb-4">
               Begin Your Spiritual Journey Today
             </h2>
@@ -1457,7 +1232,7 @@ export default function LandingPage({ onGetStarted }) {
             </p>
             <button 
               onClick={() => onGetStarted('register')}
-              className="bg-gold hover:bg-gold-dark text-maroon px-10 py-4 rounded-full font-semibold inline-flex items-center gap-2 transition-all shadow-lg hover:shadow-xl text-lg"
+              className="bg-white text-maroon px-10 py-4 rounded-full font-bold inline-flex items-center gap-2 transition-all shadow-lift hover:-translate-y-0.5 active:scale-95 text-lg"
             >
               Create Free Account <ArrowRight className="w-5 h-5" />
             </button>
@@ -1475,8 +1250,9 @@ export default function LandingPage({ onGetStarted }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-saffron font-medium">TESTIMONIALS</span>
-              <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-maroon mt-2 mb-4">
+              <OmDivider className="mb-4" />
+              <span className="chip bg-saffron/10 text-saffron-dark tracking-widest">TESTIMONIALS</span>
+              <h2 className="font-cinzel text-3xl md:text-[44px] md:leading-tight font-bold text-ink mt-4 mb-4">
                 What Our Devotees Say
               </h2>
               <p className="text-gray-600 max-w-2xl mx-auto">
@@ -1566,8 +1342,9 @@ export default function LandingPage({ onGetStarted }) {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
               >
-                <span className="text-saffron font-medium">GET IN TOUCH</span>
-                <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-maroon mt-2 mb-6">
+                <OmDivider className="mb-4" />
+                <span className="chip bg-saffron/10 text-saffron-dark tracking-widest">GET IN TOUCH</span>
+                <h2 className="font-cinzel text-3xl md:text-[44px] md:leading-tight font-bold text-ink mt-4 mb-6">
                   We'd Love to Hear From You
                 </h2>
                 <p className="text-gray-600 mb-8">
@@ -1699,7 +1476,7 @@ export default function LandingPage({ onGetStarted }) {
       </section>
 
       {/* Footer - Full Width */}
-      <footer id="contact" className="bg-gray-900 text-white py-16 w-full">
+      <footer id="contact" className="bg-maroon-dark text-white py-16 w-full">
         <div className="w-full px-4 sm:px-8 lg:px-16">
           <div className="max-w-[1920px] mx-auto">
             <div className="grid md:grid-cols-4 gap-12">

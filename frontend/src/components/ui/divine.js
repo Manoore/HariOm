@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
+import { Embers, Diya } from './devotional';
 
 // Building blocks shared with the Flutter app's look
 // (mobile/lib/core/widgets/common.dart): gradient banners, coloured icon
@@ -35,6 +36,8 @@ export function GreetingBanner({ title, subtitle, children, right }) {
     <div className="relative overflow-hidden rounded-[28px] bg-saffron-grad text-white shadow-[0_14px_28px_rgba(230,62,46,0.35)]">
       <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.45),transparent_70%)]" />
       <div className="pointer-events-none absolute -right-16 -bottom-24 h-64 w-64 mandala-bg animate-spin-slower" />
+      <Embers count={10} />
+      <Diya size={34} className="absolute bottom-3 right-8 hidden sm:inline-flex" />
       <span
         className="pointer-events-none absolute right-5 top-2 select-none text-[64px] leading-none text-white/95"
         style={{ textShadow: '0 0 12px rgba(122,16,36,0.35)' }}
