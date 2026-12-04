@@ -13,14 +13,19 @@ import { Loader2, User, Phone, MapPin, Calendar, Star, ChevronRight } from 'luci
 import api from '../lib/api';
 import { Toaster, toast } from 'sonner';
 
-// Check if mobile device
+// Phones get the app-style flow (welcome → sign in → dashboard); everything
+// else gets the landing page. Decided once from the device itself, not the
+// window width, so narrowing a desktop browser window keeps the same
+// (responsive) landing page instead of flipping to a different screen.
+const isPhoneDevice = () => {
+  if (typeof window === 'undefined') return false;
+  const touch = window.matchMedia?.('(pointer: coarse)').matches;
+  const smallScreen = Math.min(window.screen?.width || 0, window.screen?.height || 0) < 768;
+  return Boolean(touch && smallScreen);
+};
+
 const useIsMobile = () => {
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  const [isMobile] = useState(isPhoneDevice);
   return isMobile;
 };
 

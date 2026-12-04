@@ -138,13 +138,13 @@ const ImageCarousel = () => {
       {/* Navigation Arrows */}
       <button 
         onClick={goPrev}
-        className="lg:hidden absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-white/10 hover:bg-white/25 border border-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition-all"
+        className="hidden absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-white/10 hover:bg-white/25 border border-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition-all"
       >
         <ChevronLeft className="w-6 h-6 text-white" />
       </button>
       <button 
         onClick={goNext}
-        className="lg:hidden absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-white/10 hover:bg-white/25 border border-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition-all"
+        className="hidden absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 bg-white/10 hover:bg-white/25 border border-white/20 backdrop-blur-md rounded-full flex items-center justify-center transition-all"
       >
         <ChevronRight className="w-6 h-6 text-white" />
       </button>
@@ -592,21 +592,21 @@ export default function LandingPage({ onGetStarted }) {
               <TempleLogo size="small" onClick={scrollToTop} />
               <div className="flex flex-col">
                 <span className="font-cinzel text-xl font-bold text-maroon">DIVINE</span>
-                <span className="text-[10px] text-gray-500 -mt-1">Spiritual Services</span>
+                <span className="text-[10px] text-gray-500 -mt-1 whitespace-nowrap">Spiritual Services</span>
               </div>
             </button>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1">
-              <a href="#features" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('landing.features.priests.title')}</a>
-              <a href="#services" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('priest.profile.services')}</a>
-              <a href="#priests" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('nav.priests')}</a>
-              <a href="#marketplace" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('nav.store')}</a>
-              <a href="#contact" className="px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('footer.contact')}</a>
+            <div className="hidden xl:flex items-center gap-1">
+              <a href="#features" className="whitespace-nowrap px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('landing.features.priests.title')}</a>
+              <a href="#services" className="whitespace-nowrap px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('priest.profile.services')}</a>
+              <a href="#priests" className="whitespace-nowrap px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('nav.priests')}</a>
+              <a href="#marketplace" className="whitespace-nowrap px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('nav.store')}</a>
+              <a href="#contact" className="whitespace-nowrap px-3 py-2 rounded-full text-ink-soft hover:text-ink hover:bg-cream transition-colors font-semibold text-[15px]">{t('footer.contact')}</a>
             </div>
 
             {/* CTA Buttons */}
-            <div className="hidden lg:flex items-center gap-4">
+            <div className="hidden xl:flex items-center gap-4 whitespace-nowrap">
               <LanguageSelector className="text-gray-700" />
               <button onClick={() => onGetStarted('login')} className="text-maroon font-medium hover:text-saffron transition-colors">
                 {t('auth.login')}
@@ -617,7 +617,7 @@ export default function LandingPage({ onGetStarted }) {
             </div>
 
             {/* Mobile Menu Button */}
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden p-2">
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="xl:hidden p-2 rounded-full hover:bg-cream">
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
@@ -628,7 +628,7 @@ export default function LandingPage({ onGetStarted }) {
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="lg:hidden border-t border-line px-4 py-5"
+            className="xl:hidden border-t border-line px-4 py-5"
           >
             <div className="space-y-4">
               <a href="#features" className="block text-gray-700 font-medium">{t('nav.home')}</a>
@@ -664,7 +664,7 @@ export default function LandingPage({ onGetStarted }) {
         
         <div className="relative z-10 w-full px-4 sm:px-8 lg:px-16 py-20">
           <div className="max-w-[1920px] mx-auto">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="grid xl:grid-cols-2 gap-12 items-center">
               <motion.div
                 initial={{ opacity: 0, x: -30 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -714,12 +714,12 @@ export default function LandingPage({ onGetStarted }) {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="hidden lg:block"
+              className="hidden xl:block"
             >
               {/* App Preview Mockup */}
               <div className="relative flex items-center justify-center">
                 {/* Left floating badges */}
-                <div className="flex flex-col gap-6 mr-6">
+                <div className="hidden 2xl:flex flex-col gap-6 mr-6">
                   <motion.div 
                     className="bg-white/90 backdrop-blur-md rounded-[20px] px-4 py-3 shadow-lift"
                     animate={{ y: [0, -10, 0], x: [0, 3, 0] }}
@@ -788,7 +788,7 @@ export default function LandingPage({ onGetStarted }) {
                 </div>
                 
                 {/* Right floating badges */}
-                <div className="flex flex-col gap-6 ml-6">
+                <div className="hidden 2xl:flex flex-col gap-6 ml-6">
                   <motion.div 
                     className="bg-white/90 backdrop-blur-md rounded-[20px] px-4 py-3 shadow-lift"
                     animate={{ y: [0, 8, 0], x: [0, -3, 0] }}
