@@ -176,7 +176,7 @@ export default function HomePage() {
                 viewport={{ once: true }}
               >
                 <div className="flex items-start gap-4 mb-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white text-2xl font-cinzel">
+                  <div className="w-16 h-16 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white text-2xl font-cinzel">
                     {priest.user_name?.charAt(0)}
                   </div>
                   <div className="flex-1">
@@ -246,7 +246,7 @@ export default function HomePage() {
                 transition={{ delay: index * 0.1 }}
                 viewport={{ once: true }}
               >
-                <div className="bg-gradient-to-r from-saffron to-gold p-4">
+                <div className="bg-gradient-to-r from-saffron-light via-saffron to-sindoor p-4">
                   <Calendar className="w-8 h-8 text-white mb-2" />
                   <h3 className="font-cinzel text-xl font-bold text-white">{festival.name}</h3>
                 </div>

@@ -158,10 +158,10 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Profile Photo Section */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <div className="flex flex-col sm:flex-row items-center gap-4 md:gap-6">
           <div className="relative">
-            <div className="w-24 h-24 md:w-28 md:h-28 rounded-full bg-gradient-to-br from-saffron to-gold flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
+            <div className="w-24 h-24 md:w-28 md:h-28 rounded-full bg-gradient-to-br from-saffron-light via-saffron to-sindoor flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
               {formData.profile_photo ? (
                 <img src={formData.profile_photo} alt="Profile" className="w-full h-full object-cover" />
               ) : (
@@ -223,7 +223,7 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Bio */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h3 className="font-semibold text-gray-800 mb-3">About Me</h3>
         {editing ? (
           <textarea
@@ -239,7 +239,7 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Specializations - Dropdown Multi-Select */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h3 className="font-semibold text-gray-800 mb-3">Specializations</h3>
         
         {editing ? (
@@ -309,7 +309,7 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Languages */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h3 className="font-semibold text-gray-800 mb-3">Languages</h3>
         <div className="flex flex-wrap gap-2">
           {LANGUAGES.map((lang) => (
@@ -330,7 +330,7 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Work Locations */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
           <MapPin className="w-5 h-5 text-saffron" />
           Work Locations
@@ -381,7 +381,7 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Temple Affiliation */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
           <Building2 className="w-5 h-5 text-saffron" />
           Temple Affiliation
@@ -405,7 +405,7 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Math/Mutt Affiliation */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
           <Award className="w-5 h-5 text-saffron" />
           Math/Mutt Affiliation
@@ -451,7 +451,7 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Subcaste */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
           <Award className="w-5 h-5 text-saffron" />
           Subcaste
@@ -478,7 +478,7 @@ function ProfileTab({ profile, user, onRefresh }) {
       </div>
 
       {/* Contact & Pricing */}
-      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 md:p-6">
         <h3 className="font-semibold text-gray-800 mb-4">Contact & Pricing</h3>
         <div className="grid grid-cols-2 gap-4">
           <div>

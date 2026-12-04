@@ -328,7 +328,7 @@ function ShopTab({ isDesktop, ProductDetailView }) {
                     handleAddToCart(product.id);
                   }}
                   disabled={product.stock === 0}
-                  className="w-8 h-8 lg:w-10 lg:h-10 bg-saffron hover:bg-saffron-dark text-white rounded-full flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-8 h-8 lg:w-10 lg:h-10 bg-saffron-grad hover:brightness-105 text-white rounded-full flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   data-testid={`add-to-cart-${product.id}`}
                 >
                   <Plus className="w-4 h-4 lg:w-5 lg:h-5" />

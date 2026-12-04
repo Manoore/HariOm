@@ -255,7 +255,7 @@ function ClassCard({ cls, isEnrolled, onEnroll, enrolling, formatDate }) {
             <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold ${
               cls.is_free 
                 ? 'bg-gradient-to-br from-green-500 to-emerald-600' 
-                : 'bg-gradient-to-br from-saffron to-gold'
+                : 'bg-gradient-to-br from-saffron-light via-saffron to-sindoor'
             }`}>
               {cls.priest_name?.charAt(0) || 'P'}
             </div>
@@ -733,7 +733,7 @@ function ClassesTab({ isDesktop }) {
               </div>
             ) : (
               myRequests.map(req => (
-                <div key={req.id} className="bg-white rounded-2xl p-4 shadow-sm">
+                <div key={req.id} className="bg-white rounded-[20px] p-4 shadow-soft">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <h3 className="font-semibold text-gray-800">{req.topic}</h3>

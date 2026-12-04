@@ -75,7 +75,7 @@ function DashboardView({ isDesktop }) {
     finally { setTxLoading(false); }
   };
 
-  if (loading) return <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{[...Array(4)].map((_, i) => <div key={i} className="bg-white rounded-2xl p-5 shadow-sm border border-orange-100 animate-pulse h-28" />)}</div>;
+  if (loading) return <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{[...Array(4)].map((_, i) => <div key={i} className="bg-white rounded-[20px] p-5 shadow-soft animate-pulse h-28" />)}</div>;
 
   const s = dashboard?.summary || {};
   const byType = dashboard?.by_type || {};
@@ -94,7 +94,7 @@ function DashboardView({ isDesktop }) {
 
       <div className={`grid ${isDesktop ? 'grid-cols-3' : 'grid-cols-3'} gap-3 mb-6`}>
         {[{ l: 'Today', v: s.today_revenue }, { l: 'This Week', v: s.week_revenue }, { l: 'This Month', v: s.month_revenue }].map(x => (
-          <div key={x.l} className="bg-white rounded-xl p-3 shadow-sm border border-orange-100 text-center">
+          <div key={x.l} className="bg-white rounded-[20px] p-3 shadow-soft text-center">
             <p className="text-xs text-gray-500">{x.l}</p>
             <p className="text-lg font-bold text-gray-800">{fmt(x.v)}</p>
           </div>
@@ -102,7 +102,7 @@ function DashboardView({ isDesktop }) {
       </div>
 
       <div className={`grid ${isDesktop ? 'grid-cols-2' : 'grid-cols-1'} gap-4 mb-6`}>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-orange-100">
+        <div className="bg-white rounded-[20px] p-5 shadow-soft">
           <h3 className="font-semibold text-gray-800 mb-4">Revenue by Type</h3>
           {[
             { icon: ShoppingBag, label: 'Product Orders', data: byType.orders, color: 'text-green-600' },
@@ -116,7 +116,7 @@ function DashboardView({ isDesktop }) {
             </div>
           ))}
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-orange-100">
+        <div className="bg-white rounded-[20px] p-5 shadow-soft">
           <h3 className="font-semibold text-gray-800 mb-4">Gateway Split</h3>
           {Object.keys(gw).length > 0 ? (
             <>
@@ -133,7 +133,7 @@ function DashboardView({ isDesktop }) {
       </div>
 
       {/* Transactions Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden">
+      <div className="bg-white rounded-[20px] shadow-soft overflow-hidden">
         <div className="p-4 border-b border-gray-100 flex items-center justify-between">
           <h3 className="font-semibold text-gray-800">Recent Transactions</h3>
           <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm transition-colors ${showFilters ? 'bg-saffron/20 text-saffron-dark' : 'bg-gray-100 text-gray-600'}`} data-testid="payments-filter-btn"><Filter className="w-4 h-4" /> Filters</button>
@@ -243,12 +243,12 @@ function PayoutsView({ isDesktop }) {
     finally { setProcessing(false); }
   };
 
-  if (loading) return <div className="space-y-4">{[...Array(3)].map((_, i) => <div key={i} className="bg-white rounded-2xl p-5 shadow-sm border border-orange-100 animate-pulse h-20" />)}</div>;
+  if (loading) return <div className="space-y-4">{[...Array(3)].map((_, i) => <div key={i} className="bg-white rounded-[20px] p-5 shadow-soft animate-pulse h-20" />)}</div>;
 
   return (
     <>
       {/* Split Config */}
-      <div className="bg-white rounded-2xl p-5 shadow-sm border border-orange-100 mb-6">
+      <div className="bg-white rounded-[20px] p-5 shadow-soft mb-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-gray-800">Platform Fee Split Configuration</h3>
           {!editing ? (
@@ -304,7 +304,7 @@ function PayoutsView({ isDesktop }) {
             <p className="text-sm text-gray-600">Total pending: <span className="font-bold text-red-600">{fmt(pendingPayouts?.total_pending)}</span></p>
           </div>
           {(pendingPayouts?.providers || []).map(p => (
-            <div key={`${p.provider_type}-${p.provider_id}`} className="bg-white rounded-2xl p-4 shadow-sm border border-orange-100" data-testid={`payout-card-${p.provider_id}`}>
+            <div key={`${p.provider_type}-${p.provider_id}`} className="bg-white rounded-[20px] p-4 shadow-soft" data-testid={`payout-card-${p.provider_id}`}>
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -331,7 +331,7 @@ function PayoutsView({ isDesktop }) {
 
       {/* Payout History */}
       {view === 'history' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden">
+        <div className="bg-white rounded-[20px] shadow-soft overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="payout-history-table">
               <thead className="bg-gray-50 text-gray-600"><tr><th className="px-4 py-3 text-left font-medium">Provider</th><th className="px-4 py-3 text-right font-medium">Amount</th><th className="px-4 py-3 text-left font-medium">Mode</th><th className="px-4 py-3 text-left font-medium">Reference</th><th className="px-4 py-3 text-left font-medium">By</th><th className="px-4 py-3 text-right font-medium">Date</th></tr></thead>
@@ -439,7 +439,7 @@ function RefundsView({ isDesktop }) {
     finally { setProcessing(false); }
   };
 
-  if (loading) return <div className="space-y-4">{[...Array(3)].map((_, i) => <div key={i} className="bg-white rounded-2xl p-5 shadow-sm border border-orange-100 animate-pulse h-20" />)}</div>;
+  if (loading) return <div className="space-y-4">{[...Array(3)].map((_, i) => <div key={i} className="bg-white rounded-[20px] p-5 shadow-soft animate-pulse h-20" />)}</div>;
 
   return (
     <>
@@ -449,7 +449,7 @@ function RefundsView({ isDesktop }) {
       </div>
 
       {view === 'eligible' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden">
+        <div className="bg-white rounded-[20px] shadow-soft overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="refunds-eligible-table">
               <thead className="bg-gray-50 text-gray-600"><tr><th className="px-4 py-3 text-left font-medium">Description</th><th className="px-4 py-3 text-left font-medium">User</th><th className="px-4 py-3 text-left font-medium">Type</th><th className="px-4 py-3 text-right font-medium">Amount</th><th className="px-4 py-3 text-center font-medium">Status</th><th className="px-4 py-3 text-center font-medium">Action</th></tr></thead>
@@ -477,7 +477,7 @@ function RefundsView({ isDesktop }) {
       )}
 
       {view === 'history' && (
-        <div className="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden">
+        <div className="bg-white rounded-[20px] shadow-soft overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm" data-testid="refunds-history-table">
               <thead className="bg-gray-50 text-gray-600"><tr><th className="px-4 py-3 text-left font-medium">Source</th><th className="px-4 py-3 text-right font-medium">Amount</th><th className="px-4 py-3 text-left font-medium">Reason</th><th className="px-4 py-3 text-left font-medium">Gateway</th><th className="px-4 py-3 text-left font-medium">By</th><th className="px-4 py-3 text-right font-medium">Date</th></tr></thead>

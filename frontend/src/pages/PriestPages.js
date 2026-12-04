@@ -112,7 +112,7 @@ export function PriestsListPage() {
                 transition={{ delay: index * 0.1 }}
               >
                 <div className="flex items-start gap-4 mb-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white text-2xl font-cinzel flex-shrink-0">
+                  <div className="w-16 h-16 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white text-2xl font-cinzel flex-shrink-0">
                     {priest.user_name?.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -308,7 +308,7 @@ export function PriestDetailPage() {
               animate={{ opacity: 1, y: 0 }}
             >
               <div className="flex items-start gap-6">
-                <div className="w-24 h-24 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white text-4xl font-cinzel flex-shrink-0">
+                <div className="w-24 h-24 bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white text-4xl font-cinzel flex-shrink-0">
                   {priest.user_name?.charAt(0)}
                 </div>
                 <div className="flex-1">

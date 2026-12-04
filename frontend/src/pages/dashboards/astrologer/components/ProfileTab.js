@@ -98,7 +98,7 @@ export function ProfileTab({ profile, user, isDesktop, onUpdate }) {
       </div>
 
       {/* Profile Card */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+      <div className="bg-white rounded-[20px] p-6 shadow-soft mb-6">
         <div className="flex items-center gap-4 mb-6">
           <div className="w-20 h-20 rounded-full bg-purple-100 flex items-center justify-center overflow-hidden">
             {user?.profile_photo ? (

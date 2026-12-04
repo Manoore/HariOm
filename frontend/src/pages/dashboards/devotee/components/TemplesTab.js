@@ -22,7 +22,7 @@ const DEITY_COLORS = {
   Sun: { bg: 'bg-yellow-50', text: 'text-yellow-700', border: 'border-yellow-200', accent: '#EAB308' },
 };
 
-const DEFAULT_DEITY_COLOR = { bg: 'bg-saffron/10', text: 'text-saffron', border: 'border-saffron/30', accent: '#FF9933' };
+const DEFAULT_DEITY_COLOR = { bg: 'bg-saffron/10', text: 'text-saffron', border: 'border-saffron/30', accent: '#FF7A1A' };
 
 function getDeityColor(deity) {
   return DEITY_COLORS[deity] || DEFAULT_DEITY_COLOR;
@@ -78,7 +78,7 @@ function TempleDetail({ temple, onBack }) {
       </button>
 
       {/* Header Card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-orange-100 overflow-hidden mb-6">
+      <div className="bg-white rounded-[20px] shadow-soft overflow-hidden mb-6">
         <div className="bg-gradient-to-r from-maroon to-maroon-light p-6 text-white">
           <div className="flex items-start gap-4">
             <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -147,7 +147,7 @@ function TempleCard({ temple, onClick }) {
   return (
     <motion.button
       onClick={onClick}
-      className="w-full text-left bg-white rounded-xl shadow-sm border border-orange-100 p-4 hover:shadow-md hover:border-saffron/30 transition-all group"
+      className="w-full text-left bg-white rounded-[20px] shadow-soft p-4 hover:shadow-md hover:border-saffron/30 transition-all group"
       whileHover={{ y: -2 }}
       data-testid={`temple-card-${temple.id}`}
     >
@@ -277,7 +277,7 @@ export function TemplesTab({ isDesktop }) {
       )}
 
       {/* Search & Filter Bar */}
-      <div className="bg-white rounded-xl shadow-sm border border-orange-100 p-3">
+      <div className="bg-white rounded-[20px] shadow-soft p-3">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />

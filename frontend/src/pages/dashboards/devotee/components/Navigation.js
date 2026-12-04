@@ -34,17 +34,17 @@ export function Sidebar({ activeTab, setActiveTab, user, unreadMessages }) {
   ];
 
   return (
-    <div className="fixed left-0 top-0 bottom-0 w-64 bg-white border-r border-orange-100 flex flex-col z-40">
+    <div className="fixed left-0 top-0 bottom-0 w-64 bg-white/90 backdrop-blur-xl shadow-[4px_0_30px_rgba(217,83,11,0.08)] flex flex-col z-40">
       {/* Logo */}
-      <div className="p-6 border-b border-orange-100">
+      <div className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img 
               src="/temple-logo.png" 
               alt="Divine Logo" 
-              className="w-10 h-10 rounded-lg object-cover"
+              className="w-10 h-10 rounded-xl object-cover shadow-soft"
             />
-            <span className="font-cinzel text-xl font-bold text-maroon">DIVINE</span>
+            <span className="font-cinzel text-xl font-bold text-maroon tracking-wide">DIVINE</span>
           </div>
           <NotificationBell />
         </div>
@@ -53,41 +53,42 @@ export function Sidebar({ activeTab, setActiveTab, user, unreadMessages }) {
       {/* User Info - Clickable to go to profile */}
       <button 
         onClick={() => setActiveTab('profile')}
-        className="p-4 border-b border-orange-100 w-full text-left hover:bg-orange-50 transition-colors"
+        className="mx-4 mb-2 rounded-[20px] bg-temple-grad p-3 text-left text-white shadow-temple transition-transform hover:-translate-y-0.5 relative overflow-hidden"
       >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white font-cinzel">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 mandala-bg" />
+        <div className="relative flex items-center gap-3">
+          <div className="w-11 h-11 bg-gold-grad rounded-full flex items-center justify-center text-maroon-dark font-cinzel font-bold text-lg ring-2 ring-white/40">
             {user?.name?.charAt(0)}
           </div>
-          <div>
-            <p className="font-medium text-gray-800 hover:text-saffron transition-colors">{user?.name}</p>
-            <p className="text-xs text-gray-500">{user?.role}</p>
+          <div className="min-w-0">
+            <p className="font-bold truncate">{user?.name}</p>
+            <p className="text-xs text-white/70 capitalize">{user?.role?.replace('_', ' ')}</p>
           </div>
         </div>
       </button>
 
       {/* Navigation - scrollable if needed */}
-      <nav className="flex-1 p-4 space-y-2 overflow-y-auto min-h-0">
+      <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto min-h-0 custom-scrollbar">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-[15px] transition-all ${
               activeTab === tab.id 
-                ? 'bg-saffron text-white' 
-                : 'text-gray-600 hover:bg-orange-50'
+                ? 'bg-saffron-grad text-white font-semibold shadow-soft' 
+                : 'text-ink-soft hover:bg-cream hover:text-ink'
             }`}
             data-testid={`sidebar-${tab.id}`}
           >
             <div className="relative">
               <tab.icon className="w-5 h-5" />
               {tab.id === 'shop' && cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-sindoor text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                   {cartCount}
                 </span>
               )}
               {tab.id === 'messages' && tab.badge > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-sindoor text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                   {tab.badge > 9 ? '9+' : tab.badge}
                 </span>
               )}
@@ -98,10 +99,10 @@ export function Sidebar({ activeTab, setActiveTab, user, unreadMessages }) {
       </nav>
 
       {/* Logout - always visible at bottom */}
-      <div className="p-4 border-t border-orange-100 flex-shrink-0">
+      <div className="p-3 flex-shrink-0">
         <button 
           onClick={logout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sindoor hover:bg-sindoor/10 transition-colors"
           data-testid="sidebar-logout"
         >
           <LogOut className="w-5 h-5" />
@@ -144,8 +145,9 @@ export function BottomNav({ activeTab, setActiveTab, unreadMessages }) {
     <>
       {/* More Menu Overlay */}
       {showMore && (
-        <div className="fixed inset-0 z-40" onClick={() => setShowMore(false)}>
-          <div className="absolute bottom-20 left-4 right-4 bg-white rounded-2xl shadow-2xl border border-orange-100 p-4" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 bg-ink/30 backdrop-blur-[2px] animate-rise" onClick={() => setShowMore(false)}>
+          <div className="absolute bottom-24 left-3 right-3 bg-white rounded-[28px] shadow-lift p-5" onClick={e => e.stopPropagation()}>
+            <div className="mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-line" />
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-cinzel font-semibold text-maroon">{t('priest.profile.services')}</h3>
               <button onClick={() => setShowMore(false)} className="p-1">
@@ -160,11 +162,11 @@ export function BottomNav({ activeTab, setActiveTab, unreadMessages }) {
                     setActiveTab(tab.id);
                     setShowMore(false);
                   }}
-                  className="flex flex-col items-center p-2 rounded-xl hover:bg-orange-50 transition-colors"
+                  className="flex flex-col items-center p-2 rounded-2xl hover:bg-cream transition-colors active:scale-95"
                 >
                   <div className="relative">
-                    <div className="w-12 h-12 bg-gradient-to-br from-saffron/10 to-gold/10 rounded-xl flex items-center justify-center mb-1">
-                      <tab.icon className="w-6 h-6 text-saffron" />
+                    <div className="icon-bubble text-saffron w-12 h-12 mb-1">
+                      <tab.icon className="w-5 h-5" />
                     </div>
                     {tab.badge > 0 && (
                       <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
@@ -181,22 +183,21 @@ export function BottomNav({ activeTab, setActiveTab, unreadMessages }) {
       )}
 
       {/* Bottom Navigation Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-orange-100 px-2 py-2 z-50 lg:hidden">
+      <div className="fixed bottom-3 left-3 right-3 bg-white/95 backdrop-blur-xl rounded-[26px] shadow-lift px-1.5 py-1.5 z-50 lg:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="flex justify-around items-center">
         {mainTabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => tab.isMore ? setShowMore(!showMore) : setActiveTab(tab.id)}
-            className={`flex flex-col items-center py-1 px-3 rounded-xl transition-all ${
-              tab.isMore && showMore ? 'text-saffron' : 
-              activeTab === tab.id && !tab.isMore ? 'text-saffron' : 'text-gray-400'
+            className={`flex flex-col items-center py-1.5 px-3 rounded-2xl transition-all active:scale-95 ${
+              (tab.isMore && showMore) || (activeTab === tab.id && !tab.isMore) ? 'text-saffron-dark bg-saffron/10' : 'text-ink-soft'
             }`}
             data-testid={`nav-${tab.id}`}
           >
             <div className="relative">
               <tab.icon className={`w-6 h-6 ${(activeTab === tab.id || (tab.isMore && showMore)) ? 'stroke-[2.5]' : ''}`} />
               {tab.id === 'shop' && cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-saffron text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-sindoor text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                   {cartCount}
                 </span>
               )}

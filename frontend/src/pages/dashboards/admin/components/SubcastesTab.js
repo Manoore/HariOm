@@ -68,7 +68,7 @@ export function SubcastesTab({ isDesktop }) {
       </div>
 
       {/* Add New */}
-      <div className="bg-white rounded-xl shadow-sm border border-orange-100 p-4 mb-4" data-testid="add-subcaste-form">
+      <div className="bg-white rounded-[20px] shadow-soft p-4 mb-4" data-testid="add-subcaste-form">
         <div className="flex gap-2">
           <input
             type="text"
@@ -115,7 +115,7 @@ export function SubcastesTab({ isDesktop }) {
           <Loader2 className="w-8 h-8 text-saffron animate-spin" />
         </div>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm border border-orange-100 overflow-hidden">
+        <div className="bg-white rounded-[20px] shadow-soft overflow-hidden">
           <div className="max-h-[500px] overflow-y-auto divide-y divide-gray-100">
             {filtered.length === 0 ? (
               <p className="text-center py-8 text-gray-400 text-sm">No subcastes found</p>

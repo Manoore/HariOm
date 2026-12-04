@@ -68,7 +68,7 @@ export function ProfileTab({ isDesktop, user, onRefresh }) {
       <h2 className="font-cinzel text-xl font-semibold text-gray-800 mb-6">My Profile</h2>
       
       <div className="space-y-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-orange-100 p-6">
+        <div className="bg-white rounded-[20px] shadow-soft p-6">
           <div className="flex items-center gap-4 mb-6">
             <div className="w-16 h-16 bg-saffron/20 rounded-full flex items-center justify-center text-saffron-dark font-cinzel text-2xl">
               {user?.name?.charAt(0)}
@@ -125,7 +125,7 @@ export function ProfileTab({ isDesktop, user, onRefresh }) {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-orange-100 p-6">
+        <div className="bg-white rounded-[20px] shadow-soft p-6">
           <button
             onClick={() => setShowPasswordSection(!showPasswordSection)}
             className="w-full flex items-center justify-between text-gray-800 font-medium"

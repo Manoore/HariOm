@@ -52,7 +52,7 @@ export function RazorpayPayment({ amount, currency = 'INR', onSuccess, onError, 
           name: userName
         },
         theme: {
-          color: '#FF9933'
+          color: '#FF7A1A'
         },
         handler: function(response) {
           onSuccess({

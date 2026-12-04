@@ -57,26 +57,26 @@ export function EarningsTab({ isDesktop }) {
         <>
           {/* Summary Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-[20px] p-4 shadow-soft">
               <p className="text-sm text-gray-500 mb-1">Total Earnings</p>
               <p className="text-2xl font-bold text-green-600">₹{report.summary.total_earnings}</p>
             </div>
-            <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-[20px] p-4 shadow-soft">
               <p className="text-sm text-gray-500 mb-1">Total Calls</p>
               <p className="text-2xl font-bold text-purple-600">{report.summary.total_calls}</p>
             </div>
-            <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-[20px] p-4 shadow-soft">
               <p className="text-sm text-gray-500 mb-1">Total Minutes</p>
               <p className="text-2xl font-bold text-blue-600">{report.summary.total_minutes}m</p>
             </div>
-            <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-[20px] p-4 shadow-soft">
               <p className="text-sm text-gray-500 mb-1">Avg per Call</p>
               <p className="text-2xl font-bold text-orange-600">₹{Math.round(report.summary.avg_earning_per_call)}</p>
             </div>
           </div>
 
           {/* Chart Data */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-[20px] p-6 shadow-soft">
             <h3 className="font-semibold text-gray-800 mb-4">Earnings Breakdown</h3>
             
             {report.chart_data.length === 0 ? (

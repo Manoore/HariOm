@@ -4,52 +4,81 @@
 
 @layer base {
   * {
-    @apply border-orange-100;
+    @apply border-line;
   }
-  
+
   body {
-    @apply font-manrope bg-cream text-gray-800 antialiased;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+    @apply font-manrope bg-canvas text-ink antialiased;
+    background-image:
+      radial-gradient(1200px 500px at 100% -10%, rgba(255, 178, 91, 0.16), transparent 60%),
+      radial-gradient(900px 420px at -10% 0%, rgba(232, 74, 138, 0.06), transparent 60%);
+    background-attachment: fixed;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-cinzel;
   }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-saffron/60 ring-offset-2 ring-offset-canvas;
+  }
 }
 
+/* Same look as the Flutter app: marigold gradients, warm soft shadows
+   instead of grey borders, 20px corners and a little press feedback. */
 @layer components {
   .btn-primary {
-    @apply bg-saffron text-white hover:bg-saffron-dark rounded-full px-8 py-3 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 bg-saffron-grad text-white rounded-full px-8 py-3 font-semibold shadow-soft hover:shadow-lift hover:-translate-y-px transition-all duration-200 active:scale-[0.97] disabled:opacity-60 disabled:pointer-events-none;
   }
-  
+
   .btn-secondary {
-    @apply border-2 border-maroon text-maroon hover:bg-maroon hover:text-white rounded-full px-8 py-3 font-medium transition-colors duration-300;
+    @apply inline-flex items-center justify-center gap-2 border-2 border-maroon/80 text-maroon hover:bg-maroon hover:text-white rounded-full px-8 py-3 font-semibold transition-colors duration-200 active:scale-[0.97];
   }
-  
+
   .btn-ghost {
-    @apply text-maroon hover:bg-orange-50 rounded-lg px-4 py-2 transition-colors duration-200;
+    @apply text-maroon hover:bg-saffron/10 rounded-xl px-4 py-2 transition-colors duration-200;
   }
-  
+
   .card {
-    @apply bg-white/80 backdrop-blur-sm border border-orange-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300;
+    @apply bg-white rounded-[20px] shadow-soft transition-all duration-300 hover:shadow-lift;
   }
-  
+
   .card-service {
-    @apply relative overflow-hidden rounded-xl border border-orange-100 bg-gradient-to-br from-white to-orange-50 p-6 hover:-translate-y-1 transition-transform duration-300;
+    @apply relative overflow-hidden rounded-[20px] bg-white shadow-soft p-6 hover:-translate-y-1 hover:shadow-lift transition-all duration-300;
   }
-  
+
   .card-product {
-    @apply relative rounded-2xl bg-white p-4 shadow-sm transition-shadow hover:shadow-md border border-gray-100;
+    @apply relative rounded-[20px] bg-white p-4 shadow-soft transition-all hover:shadow-lift hover:-translate-y-0.5;
   }
-  
+
   .input-field {
-    @apply border-orange-200 focus:border-saffron focus:ring-saffron rounded-lg bg-white/50 px-4 py-3 w-full outline-none transition-all duration-200;
+    @apply border border-line focus:border-saffron focus:ring-4 focus:ring-saffron/15 rounded-2xl bg-white px-4 py-3 w-full outline-none transition-all duration-200;
   }
-  
+
   .glass-panel {
-    @apply bg-white/60 backdrop-blur-md border border-white/40 shadow-lg rounded-2xl;
+    @apply bg-white/70 backdrop-blur-xl border border-white/60 shadow-soft rounded-[20px];
   }
-  
+
+  /* Coloured icon circle, as on the app's quick actions. Set the colour
+     with text-* and the tint follows via currentColor. */
+  .icon-bubble {
+    @apply relative flex items-center justify-center rounded-full;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.9), transparent 55%), color-mix(in srgb, currentColor 14%, white);
+    box-shadow: 0 8px 18px color-mix(in srgb, currentColor 22%, transparent);
+  }
+
+  .section-title {
+    @apply font-cinzel text-lg lg:text-xl font-bold text-ink flex items-center gap-2;
+  }
+  .section-title::before {
+    content: '';
+    @apply inline-block w-1.5 h-5 rounded-full bg-saffron-grad;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
   /* Cosmic mode for astrology section */
   .cosmic-mode {
     @apply bg-cosmic-bg text-cosmic-text;
@@ -65,7 +94,7 @@
   }
   
   .custom-scrollbar::-webkit-scrollbar-track {
-    @apply bg-orange-50 rounded-full;
+    @apply bg-cream rounded-full;
   }
   
   .custom-scrollbar::-webkit-scrollbar-thumb {
@@ -74,7 +103,7 @@
   
   /* Mobile bottom navigation */
   .bottom-nav {
-    @apply fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-orange-100 py-2 px-4 z-50 md:hidden;
+    @apply fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl shadow-soft py-2 px-4 z-50 md:hidden;
   }
   
   /* Diya loader animation */
@@ -99,18 +128,30 @@
   }
   
   .gradient-gold {
-    background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%);
+    background: linear-gradient(135deg, #FFE08A 0%, #FFC53D 50%, #B7791F 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
   
   .gradient-saffron {
-    background: linear-gradient(135deg, #FF9933 0%, #CC7000 100%);
+    background: linear-gradient(135deg, #FFB25B 0%, #FF7A1A 45%, #E63E2E 100%);
+  }
+
+  .scrollbar-hide { scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+  /* Paper-thin mandala rings, used behind banners. */
+  .mandala-bg {
+    background-image:
+      repeating-radial-gradient(circle at center, rgba(255,255,255,0.10) 0 1px, transparent 1px 22px),
+      conic-gradient(from 0deg, rgba(255,255,255,0.06) 0 10deg, transparent 10deg 30deg);
+    -webkit-mask-image: radial-gradient(circle, black 30%, transparent 70%);
+    mask-image: radial-gradient(circle, black 30%, transparent 70%);
   }
   
   .border-gradient {
-    border-image: linear-gradient(135deg, #FF9933, #FFD700) 1;
+    border-image: linear-gradient(135deg, #FF7A1A, #FFC53D) 1;
   }
 }
 

@@ -267,7 +267,7 @@ function MantrasTab({ isDesktop }) {
           <motion.div 
             initial={{ opacity: 0, y: 20 }} 
             animate={{ opacity: 1, y: 0 }}
-            className="bg-gradient-to-r from-saffron to-gold rounded-2xl p-6 text-white"
+            className="bg-gradient-to-r from-saffron-light via-saffron to-sindoor rounded-2xl p-6 text-white"
           >
             <div className="flex items-center justify-between mb-4">
               <div>
@@ -1023,7 +1023,7 @@ function VideoLibrarySection({ isDesktop }) {
     mantras: { name: 'Mantras', icon: BookOpen, color: 'from-purple-500 to-pink-500' },
     kirtans: { name: 'Kirtans', icon: Music, color: 'from-green-500 to-teal-500' },
     spiritual_talks: { name: 'Spiritual Talks', icon: MessageSquare, color: 'from-blue-500 to-indigo-500' },
-    chalisas: { name: 'Chalisas', icon: ScrollText, color: 'from-saffron to-gold' },
+    chalisas: { name: 'Chalisas', icon: ScrollText, color: 'from-saffron-light via-saffron to-sindoor' },
   };
 
   useEffect(() => {

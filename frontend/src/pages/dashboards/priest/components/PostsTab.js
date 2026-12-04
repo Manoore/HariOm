@@ -126,7 +126,7 @@ function PostsTab({ posts, onRefresh }) {
       </p>
 
       {posts.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm p-8 text-center">
+        <div className="bg-white rounded-[20px] shadow-soft p-8 text-center">
           <Send className="w-12 h-12 text-gray-300 mx-auto mb-4" />
           <p className="text-gray-400 mb-4">No posts yet</p>
           <button onClick={() => setShowModal(true)} className="text-saffron hover:underline">
@@ -136,7 +136,7 @@ function PostsTab({ posts, onRefresh }) {
       ) : (
         <div className="space-y-4">
           {posts.map((post) => (
-            <div key={post.id} className="bg-white rounded-xl shadow-sm p-4">
+            <div key={post.id} className="bg-white rounded-[20px] shadow-soft p-4">
               <div className="flex justify-between items-start mb-3">
                 <p className="text-xs text-gray-400">
                   {new Date(post.created_at).toLocaleDateString('en-IN', {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, User, Phone, Eye, EyeOff, ArrowRight, Loader2, ChevronLeft, Bell, Sparkles, Building2, ShoppingCart, ChevronDown } from 'lucide-react';
+import { Toran, TempleBell, Embers, Diya, OmDivider } from '../components/ui/devotional';
+import { Mail, Lock, User, Phone, Eye, EyeOff, ArrowRight, Loader2, ChevronLeft, Bell, Sparkles, Building2, ShoppingCart, ChevronDown, UserCheck, Landmark, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Toaster, toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -32,113 +33,108 @@ const COUNTRY_CODES = [
   { code: '+254', country: 'Kenya', flag: '🇰🇪', maxLength: 9 },
 ];
 
-// Splash Screen Component
+// Splash Screen Component: same temple doorway at dusk as the app's
+// opening screen (mobile/lib/features/auth/presentation/splash_screen.dart).
+const SPLASH_LINES = [
+  ['ॐ गं गणपतये नमः', 'Om Gam Ganapataye Namah'],
+  ['सर्वे भवन्तु सुखिनः', 'May all beings be happy'],
+  ['असतो मा सद्गमय', 'Lead me from untruth to truth'],
+];
+const SPLASH_MS = 3200;
+
 const SplashScreen = ({ onComplete }) => {
+  const [line, setLine] = useState(0);
   useEffect(() => {
-    const timer = setTimeout(onComplete, 2800);
-    return () => clearTimeout(timer);
+    const done = setTimeout(onComplete, SPLASH_MS);
+    const tick = setInterval(() => setLine((l) => (l + 1) % SPLASH_LINES.length), 1350);
+    return () => { clearTimeout(done); clearInterval(tick); };
   }, [onComplete]);
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center"
-      style={{ background: 'linear-gradient(160deg, #FFF8E7 0%, #FFF1D6 30%, #FFE4B5 70%, #FFDAB0 100%)' }}
-      exit={{ opacity: 0, scale: 1.1 }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden text-white"
+      style={{ background: 'radial-gradient(120% 90% at 50% 45%, #9C2A1A 0%, #7A1024 45%, #3E0812 100%)' }}
+      exit={{ opacity: 0, scale: 1.05 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Floating particles */}
-      {[...Array(12)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            width: Math.random() * 6 + 3,
-            height: Math.random() * 6 + 3,
-            background: `rgba(255, ${180 + Math.random() * 55}, 0, ${0.15 + Math.random() * 0.2})`,
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-          }}
-          animate={{
-            y: [0, -30, 0],
-            opacity: [0.2, 0.6, 0.2],
-            scale: [1, 1.5, 1],
-          }}
-          transition={{
-            duration: 3 + Math.random() * 2,
-            repeat: Infinity,
-            delay: Math.random() * 2,
-          }}
-        />
-      ))}
-
-      {/* Glowing ring */}
+      {/* Marigold toran */}
       <motion.div
-        className="absolute rounded-full"
-        style={{
-          width: 180,
-          height: 180,
-          border: '2px solid rgba(255, 165, 0, 0.15)',
-          boxShadow: '0 0 40px rgba(255, 165, 0, 0.1)',
-        }}
-        animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.1, 0.3] }}
-        transition={{ duration: 2.5, repeat: Infinity }}
-      />
-
-      {/* Om Logo */}
-      <motion.div
-        initial={{ scale: 0.3, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.8, type: 'spring', bounce: 0.4 }}
-        className="relative"
-      >
-        <motion.div
-          className="w-28 h-28 rounded-2xl overflow-hidden shadow-2xl"
-          style={{ boxShadow: '0 20px 60px rgba(139, 69, 19, 0.3)' }}
-          animate={{ y: [0, -6, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <img src="/temple-logo.png" alt="Divine" className="w-full h-full object-cover" />
-        </motion.div>
-      </motion.div>
-
-      {/* App Name */}
-      <motion.h1
-        className="font-cinzel text-4xl font-bold mt-6"
-        style={{ color: '#5B1A1A' }}
-        initial={{ y: 20, opacity: 0 }}
+        className="absolute left-0 right-0 top-0 flex justify-around"
+        initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.4, duration: 0.6 }}
+        transition={{ type: 'spring', bounce: 0.45, duration: 0.9 }}
       >
-        DIVINE
-      </motion.h1>
-
-      <motion.p
-        className="text-sm mt-1"
-        style={{ color: '#A0522D' }}
-        initial={{ y: 10, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.6, duration: 0.5 }}
-      >
-        Spiritual Services
-      </motion.p>
-
-      {/* Loading dots */}
-      <motion.div
-        className="flex gap-2 mt-10"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1 }}
-      >
-        {[0, 1, 2].map((i) => (
-          <motion.div
-            key={i}
-            className="w-2 h-2 rounded-full"
-            style={{ background: '#CD853F' }}
-            animate={{ scale: [1, 1.5, 1], opacity: [0.4, 1, 0.4] }}
-            transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
-          />
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="flex flex-col items-center">
+            {[...Array(4 + (i % 2) * 2)].map((__, j) => (
+              <span key={j} className="-mt-1 block h-3.5 w-3.5 rounded-full" style={{ background: j % 2 ? '#FFC53D' : '#FF7A1A', boxShadow: '0 1px 2px rgba(0,0,0,0.25)' }} />
+            ))}
+            <span className="mt-0.5 block h-4 w-2.5 rounded-b-full bg-[#2E9E5B]" />
+          </div>
         ))}
       </motion.div>
+
+      <div className="relative flex h-72 w-72 items-center justify-center">
+        <motion.div
+          className="absolute inset-0 rounded-full"
+          style={{
+            backgroundImage: 'repeating-radial-gradient(circle, rgba(255,197,61,0.18) 0 1px, transparent 1px 18px), conic-gradient(from 0deg, rgba(255,197,61,0.14) 0 8deg, transparent 8deg 22.5deg)',
+            WebkitMaskImage: 'radial-gradient(circle, black 35%, transparent 70%)',
+            maskImage: 'radial-gradient(circle, black 35%, transparent 70%)',
+          }}
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 1, scale: 1, rotate: 360 }}
+          transition={{ opacity: { duration: 1.2 }, scale: { duration: 1.4 }, rotate: { duration: 60, repeat: Infinity, ease: 'linear' } }}
+        />
+        <div className="relative flex flex-col items-center">
+          <motion.span
+            className="text-[64px] leading-none text-gold"
+            style={{ textShadow: '0 0 28px rgba(255,122,26,0.9)' }}
+            animate={{ scale: [0.94, 1.04, 0.94] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            ॐ
+          </motion.span>
+          {/* Diya */}
+          <motion.div className="mt-3 flex flex-col items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 0.6 }}>
+            <motion.span
+              className="block h-7 w-4 rounded-[50%_50%_50%_50%/60%_60%_40%_40%]"
+              style={{ background: 'radial-gradient(circle at 50% 70%, #FFF3B0 0%, #FFC53D 40%, #FF7A1A 75%, transparent 76%)', filter: 'drop-shadow(0 0 12px #FFB25B)' }}
+              animate={{ scaleY: [1, 1.15, 0.95, 1], rotate: [-3, 3, -2, 0] }}
+              transition={{ duration: 1.2, repeat: Infinity }}
+            />
+            <span className="-mt-0.5 block h-4 w-16 rounded-b-full" style={{ background: 'linear-gradient(180deg, #FFC53D, #B7791F)' }} />
+          </motion.div>
+        </div>
+      </div>
+
+      <motion.h1
+        className="mt-2 font-cinzel text-[32px] font-bold tracking-wider"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.4, duration: 0.7 }}
+      >
+        Divine App
+      </motion.h1>
+
+      <div className="mt-4 h-14 text-center">
+        <AnimatePresence mode="wait">
+          <motion.div key={line} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.45 }}>
+            <p className="text-[19px] font-semibold text-gold">{SPLASH_LINES[line][0]}</p>
+            <p className="mt-1 text-[13px] tracking-wide text-white/70">{SPLASH_LINES[line][1]}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Gold thread that fills while we load */}
+      <div className="absolute bottom-10 left-16 right-16 h-[3px] overflow-hidden rounded bg-white/10" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+        <motion.div
+          className="h-full origin-left bg-gold-grad"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: SPLASH_MS / 1000 - 0.2, ease: [0.65, 0, 0.35, 1] }}
+        />
+      </div>
     </motion.div>
   );
 };
@@ -818,7 +814,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Om Symbol - Top Left */}
       <motion.div 
-        className="absolute top-20 left-16 text-saffron/30"
+        className="absolute pointer-events-none hidden md:block top-20 left-16 text-saffron/30"
         animate={{ y: [0, -15, 0], rotate: [0, 5, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       >
@@ -829,7 +825,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Om Symbol - Bottom Right */}
       <motion.div 
-        className="absolute bottom-24 right-20 text-maroon/20"
+        className="absolute pointer-events-none hidden md:block bottom-24 right-20 text-maroon/20"
         animate={{ y: [0, 12, 0], rotate: [0, -3, 0] }}
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
       >
@@ -840,7 +836,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Diya - Top Right */}
       <motion.div
-        className="absolute top-32 right-24"
+        className="absolute pointer-events-none hidden md:block top-32 right-24"
         animate={{ y: [0, -10, 0], x: [0, 5, 0] }}
         transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       >
@@ -869,7 +865,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Diya - Bottom Left */}
       <motion.div
-        className="absolute bottom-32 left-20"
+        className="absolute pointer-events-none hidden md:block bottom-32 left-20"
         animate={{ y: [0, 8, 0], x: [0, -5, 0] }}
         transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 2 }}
       >
@@ -898,7 +894,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Temple Bell - Left Center */}
       <motion.div
-        className="absolute left-12 top-1/2 -translate-y-1/2"
+        className="absolute pointer-events-none hidden md:block left-12 top-1/2 -translate-y-1/2"
         animate={{ rotate: [-8, 8, -8], y: [0, -5, 0] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
       >
@@ -919,7 +915,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Temple Bell - Right Center */}
       <motion.div
-        className="absolute right-16 top-1/3"
+        className="absolute pointer-events-none hidden md:block right-16 top-1/3"
         animate={{ rotate: [6, -6, 6], y: [0, 8, 0] }}
         transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
       >
@@ -940,7 +936,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Lotus - Top Center */}
       <motion.div
-        className="absolute top-16 left-1/3"
+        className="absolute pointer-events-none hidden md:block top-16 left-1/3"
         animate={{ y: [0, -12, 0], rotate: [0, 3, -3, 0] }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
       >
@@ -963,7 +959,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Lotus - Bottom Center */}
       <motion.div
-        className="absolute bottom-20 right-1/3"
+        className="absolute pointer-events-none hidden md:block bottom-20 right-1/3"
         animate={{ y: [0, 10, 0], rotate: [0, -2, 2, 0] }}
         transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
       >
@@ -984,7 +980,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Swastika - Various positions */}
       <motion.div
-        className="absolute top-1/4 right-12"
+        className="absolute pointer-events-none hidden md:block top-1/4 right-12"
         animate={{ rotate: [0, 10, 0], scale: [1, 1.05, 1] }}
         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
       >
@@ -1001,7 +997,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       </motion.div>
       
       <motion.div
-        className="absolute bottom-1/4 left-16"
+        className="absolute pointer-events-none hidden md:block bottom-1/4 left-16"
         animate={{ rotate: [0, -8, 0], scale: [1, 1.03, 1] }}
         transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 2 }}
       >
@@ -1019,7 +1015,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Authentic Trishul - Left */}
       <motion.div
-        className="absolute left-20 top-1/4"
+        className="absolute pointer-events-none hidden md:block left-20 top-1/4"
         animate={{ y: [0, -10, 0], rotate: [0, 3, -3, 0] }}
         transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       >
@@ -1060,7 +1056,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Authentic Trishul - Right */}
       <motion.div
-        className="absolute right-20 bottom-1/3"
+        className="absolute pointer-events-none hidden md:block right-20 bottom-1/3"
         animate={{ y: [0, 8, 0], rotate: [0, -2, 2, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
       >
@@ -1092,7 +1088,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
       
       {/* Kalash - Right Bottom */}
       <motion.div
-        className="absolute right-28 bottom-1/4"
+        className="absolute pointer-events-none hidden md:block right-28 bottom-1/4"
         animate={{ y: [0, -6, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
       >
@@ -1223,7 +1219,7 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
                 <button
                   type="submit"
                   disabled={forgotLoading}
-                  className="flex-1 py-3 bg-saffron text-white rounded-xl hover:bg-orange-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 py-3 bg-saffron-grad text-white rounded-xl hover:brightness-105 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                   data-testid="forgot-password-submit"
                 >
                   {forgotLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Send Link'}
@@ -1240,101 +1236,87 @@ export default function AuthScreen({ initialMode = 'welcome', onBack, showBackBu
 function WelcomeScreen({ onLogin, onRegister, onGoogleSignIn, googleLoading, onBack, showBackButton }) {
   return (
     <motion.div
-      className="w-full max-w-md mx-auto bg-white/80 backdrop-blur-sm md:rounded-2xl md:shadow-xl md:border md:border-orange-100 min-h-screen md:min-h-0 md:my-8 flex flex-col"
+      className="w-full max-w-md mx-auto bg-canvas md:rounded-[28px] md:shadow-lift min-h-screen md:min-h-0 md:my-8 flex flex-col overflow-hidden"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -50 }}
       transition={{ duration: 0.3 }}
     >
-      {showBackButton && (
-        <div className="px-6 pt-4">
-          <button onClick={onBack} className="flex items-center gap-2 text-gray-600 hover:text-maroon">
+      {/* Temple doorway at dusk, as in the app */}
+      <div
+        className="relative overflow-hidden px-6 pb-14 pt-24 text-center text-white"
+        style={{ background: 'radial-gradient(120% 100% at 50% 40%, #9C2A1A 0%, #7A1024 50%, #3E0812 100%)' }}
+      >
+        <Embers count={14} />
+        <Toran strands={9} className="absolute inset-x-0 top-0" />
+        <TempleBell className="absolute left-4 top-0" size={30} />
+        <TempleBell className="absolute right-4 top-0" size={30} delay={1.2} />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 animate-spin-slower" style={{ backgroundImage: 'repeating-radial-gradient(circle, rgba(255,197,61,0.16) 0 1px, transparent 1px 18px), conic-gradient(from 0deg, rgba(255,197,61,0.12) 0 8deg, transparent 8deg 22.5deg)', WebkitMaskImage: 'radial-gradient(circle, black 30%, transparent 68%)', maskImage: 'radial-gradient(circle, black 30%, transparent 68%)' }} />
+        {showBackButton && (
+          <button onClick={onBack} className="absolute left-4 top-24 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur" aria-label="Back to Home">
             <ChevronLeft className="w-5 h-5" />
-            <span>Back to Home</span>
           </button>
-        </div>
-      )}
-      
-      <div className="flex-1 flex flex-col items-center justify-center px-8 pt-16">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="mb-6"
+        )}
+        <motion.span
+          className="relative block text-[60px] leading-none text-gold"
+          style={{ textShadow: '0 0 28px rgba(255,122,26,0.9)' }}
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: [1, 1.05, 1], opacity: 1 }}
+          transition={{ scale: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }, opacity: { duration: 0.6 } }}
         >
-          <div className="w-32 h-32 rounded-xl overflow-hidden">
-            <img 
-              src="/temple-logo.png" 
-              alt="Divine App - Om Symbol"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </motion.div>
-
-        <motion.h1 
-          className="font-cinzel text-3xl font-bold text-maroon mb-1"
-          initial={{ y: 20, opacity: 0 }}
+          ॐ
+        </motion.span>
+        <Diya size={52} className="relative mt-2" />
+        <motion.h1
+          className="relative mt-4 font-cinzel text-3xl font-bold tracking-wider"
+          initial={{ y: 16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.3 }}
         >
-          DIVINE
+          Divine App
         </motion.h1>
-        
-        <motion.p 
-          className="text-xs text-gray-500 italic mb-2"
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.35 }}
-        >
-          Spiritual Services
-        </motion.p>
-        
-        <motion.p 
-          className="text-gray-600 text-center max-w-xs mb-8"
-          initial={{ y: 20, opacity: 0 }}
+        <motion.p
+          className="relative mx-auto mt-2 max-w-xs text-sm text-white/75"
+          initial={{ y: 16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4 }}
         >
-          Your complete spiritual ecosystem for rituals, astrology & sacred services
+          Your complete spiritual ecosystem for rituals, astrology &amp; sacred services
         </motion.p>
+      </div>
 
-        <motion.div 
-          className="grid grid-cols-2 gap-4 w-full max-w-sm"
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5 }}
-        >
+      <div className="relative -mt-8 flex-1 rounded-t-[28px] bg-canvas px-6 pt-6">
+        <OmDivider className="mb-5" />
+        <div className="grid grid-cols-4 gap-2">
           {[
-            { Icon: BellIcon3D, label: 'Book Priests', color: 'from-amber-50 to-orange-50', border: 'border-amber-200' },
-            { Icon: ZodiacIcon3D, label: 'Horoscope', color: 'from-indigo-50 to-purple-50', border: 'border-indigo-200' },
-            { Icon: TempleIcon3D, label: 'Temples', color: 'from-yellow-50 to-amber-50', border: 'border-yellow-200' },
-            { Icon: CartIcon3D, label: 'Pooja Store', color: 'from-orange-50 to-red-50', border: 'border-orange-200' },
+            { Icon: UserCheck, label: 'Book Priests', color: 'text-saffron' },
+            { Icon: Sparkles, label: 'Horoscope', color: 'text-iris' },
+            { Icon: Landmark, label: 'Temples', color: 'text-lotus' },
+            { Icon: ShoppingBag, label: 'Pooja Store', color: 'text-peacock' },
           ].map((item, i) => (
             <motion.div
-              key={i}
-              className={`bg-gradient-to-br ${item.color} border ${item.border} backdrop-blur rounded-2xl p-4 flex flex-col items-center justify-center shadow-sm`}
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.97 }}
+              key={item.label}
+              className="flex flex-col items-center gap-2"
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + i * 0.1 }}
+              transition={{ delay: 0.5 + i * 0.08 }}
             >
-              <item.Icon />
-              <span className="text-sm font-medium text-gray-700 mt-2">{item.label}</span>
+              <span className={`icon-bubble ${item.color} h-14 w-14`}><item.Icon className="h-6 w-6" /></span>
+              <span className="text-center text-xs font-semibold leading-tight text-ink">{item.label}</span>
             </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
 
       <motion.div 
-        className="px-8 pb-12"
+        className="px-6 pb-10 pt-6 bg-canvas"
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.6 }}
       >
         <button
           onClick={onRegister}
-          className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold mb-3 flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95"
+          className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold mb-3 flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95"
           data-testid="welcome-register"
         >
           Get Started <ArrowRight className="w-5 h-5" />
@@ -1342,7 +1324,7 @@ function WelcomeScreen({ onLogin, onRegister, onGoogleSignIn, googleLoading, onB
         
         <button
           onClick={onLogin}
-          className="w-full border-2 border-maroon text-maroon hover:bg-maroon hover:text-white rounded-full py-4 font-semibold transition-all active:scale-95 mb-3"
+          className="w-full bg-white text-maroon shadow-soft hover:shadow-lift rounded-full py-4 font-semibold transition-all active:scale-95 mb-3"
           data-testid="welcome-login"
         >
           I already have an account
@@ -1351,7 +1333,7 @@ function WelcomeScreen({ onLogin, onRegister, onGoogleSignIn, googleLoading, onB
         <button
           onClick={() => onGoogleSignIn()}
           disabled={googleLoading}
-          className="w-full bg-white border-2 border-gray-200 text-gray-700 hover:bg-gray-50 rounded-full py-4 font-semibold flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-70"
+          className="w-full bg-white border border-line text-ink hover:bg-cream rounded-full py-4 font-semibold flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-70"
           data-testid="google-signin"
         >
           {googleLoading ? (
@@ -1521,7 +1503,7 @@ function LoginScreen({
             <motion.button
               type="submit"
               disabled={loading}
-              className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
+              className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.25 }}
@@ -1591,7 +1573,7 @@ function LoginScreen({
                   type="button"
                   onClick={() => onSendOTP(data.phone)}
                   disabled={otpLoading || data.phone.length < 6}
-                  className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
+                  className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.2 }}
@@ -1628,7 +1610,7 @@ function LoginScreen({
                   type="button"
                   onClick={() => onVerifyOTP()}
                   disabled={otpLoading || otp.length !== 6}
-                  className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
+                  className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   data-testid="verify-otp"
@@ -1898,7 +1880,7 @@ function RegisterScreen({
             <motion.button
               type="submit"
               disabled={loading}
-              className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70 mt-6"
+              className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70 mt-6"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.35 }}
@@ -1998,7 +1980,7 @@ function RegisterScreen({
                   type="button"
                   onClick={() => onSendOTP(data.phone, true)}
                   disabled={otpLoading || data.phone.length < 6 || !data.name}
-                  className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70 mt-6"
+                  className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70 mt-6"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.3 }}
@@ -2035,7 +2017,7 @@ function RegisterScreen({
                   type="button"
                   onClick={() => onVerifyOTP({ name: data.name, role: data.role })}
                   disabled={otpLoading || otp.length !== 6}
-                  className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
+                  className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-70"
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   data-testid="verify-otp-register"

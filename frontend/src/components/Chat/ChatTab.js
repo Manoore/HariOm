@@ -79,7 +79,7 @@ export function ChatRoomList({ onSelectRoom, selectedRoomId }) {
           {/* Avatar */}
           <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
             room.type === 'booking' 
-              ? 'bg-gradient-to-br from-saffron to-gold' 
+              ? 'bg-gradient-to-br from-saffron-light via-saffron to-sindoor' 
               : 'bg-gradient-to-br from-green-400 to-emerald-500'
           }`}>
             {room.type === 'booking' ? (
@@ -357,7 +357,7 @@ export function ChatRoom({ room, onBack, isDesktop }) {
         
         <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
           room.type === 'booking' 
-            ? 'bg-gradient-to-br from-saffron to-gold' 
+            ? 'bg-gradient-to-br from-saffron-light via-saffron to-sindoor' 
             : 'bg-gradient-to-br from-green-400 to-emerald-500'
         }`}>
           {room.other_participant?.name?.charAt(0) || 'U'}
@@ -565,7 +565,7 @@ export default function ChatTab({ isDesktop }) {
   if (isDesktop) {
     return (
       <div className="p-4 lg:p-8 pb-8" style={{ height: 'calc(100vh - 2rem)' }}>
-        <div className="bg-white rounded-2xl shadow-sm border border-orange-50 h-full flex overflow-hidden">
+        <div className="bg-white rounded-[20px] shadow-soft h-full flex overflow-hidden">
           {/* Room List */}
           <div className="w-80 border-r border-gray-100 flex flex-col">
             <div className="p-4 border-b border-gray-100">
@@ -624,7 +624,7 @@ export default function ChatTab({ isDesktop }) {
           {unreadCount > 0 && (
             <p className="text-sm text-saffron mb-4">{unreadCount} unread message{unreadCount > 1 ? 's' : ''}</p>
           )}
-          <div className="bg-white rounded-2xl shadow-sm border border-orange-50 overflow-hidden">
+          <div className="bg-white rounded-[20px] shadow-soft overflow-hidden">
             <ChatRoomList 
               onSelectRoom={setSelectedRoom}
               selectedRoomId={null}

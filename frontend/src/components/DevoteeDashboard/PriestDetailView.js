@@ -111,7 +111,7 @@ function PriestDetailView({ priest, onBack, isDesktop }) {
         {/* Priest Info */}
         <div className={`${isDesktop ? 'col-span-2' : ''}`}>
           <div className={`${isDesktop ? 'flex items-start gap-6' : 'text-center'} mb-6`}>
-            <div className={`${isDesktop ? 'w-32 h-32' : 'w-24 h-24 mx-auto'} bg-gradient-to-br from-saffron to-gold rounded-full flex items-center justify-center text-white text-4xl font-cinzel mb-4`}>
+            <div className={`${isDesktop ? 'w-32 h-32' : 'w-24 h-24 mx-auto'} bg-gradient-to-br from-saffron-light via-saffron to-sindoor rounded-full flex items-center justify-center text-white text-4xl font-cinzel mb-4`}>
               {priest.user_name?.charAt(0)}
             </div>
             <div className={`${isDesktop ? 'text-left' : ''}`}>
@@ -405,7 +405,7 @@ function PriestDetailView({ priest, onBack, isDesktop }) {
               <button
                 onClick={handleBook}
                 disabled={loading}
-                className="w-full bg-saffron hover:bg-saffron-dark text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 transition-colors"
+                className="w-full bg-saffron-grad hover:brightness-105 text-white rounded-full py-4 font-semibold flex items-center justify-center gap-2 transition-colors"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>{t('priest.booking.confirmBooking')}</>}
               </button>
