@@ -333,6 +333,7 @@
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
+    "blessing": "May your day be blessed",
     "namaste": "Namaste",
     "overview": "Overview",
     "quickActions": "Quick Actions",

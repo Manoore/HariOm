@@ -89,11 +89,7 @@ final horoscopeProvider = FutureProvider.autoDispose<Json>((ref) {
   return ref.watch(devoteeRepositoryProvider).dailyHoroscope(sign);
 });
 
-final templesProvider = FutureProvider.autoDispose.family<List<Temple>, String>(
-  (ref, search) => ref.watch(devoteeRepositoryProvider).temples(search: search),
-);
-
-final scripturesProvider = FutureProvider.autoDispose<List<Json>>(
+final scripturesProvider = FutureProvider.autoDispose<List<Scripture>>(
   (ref) => ref.watch(devoteeRepositoryProvider).scriptures(),
 );
 

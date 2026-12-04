@@ -349,21 +349,106 @@ class DevoteeRepository {
   // ---------------------------------------------------------- content
 
   /// `GET /api/temples/list`
-  Future<List<Temple>> temples({String? search, String? state}) async {
+  Future<List<Temple>> temples({
+    String? search,
+    String? state,
+    String? deity,
+    int page = 1,
+  }) async {
     final data = await _api.get(
       '/api/temples/list',
-      query: {'search': search, 'state': state, 'limit': 50},
+      query: {
+        'search': search == null || search.isEmpty ? null : search,
+        'state': state,
+        'deity': deity,
+        'page': page,
+        'limit': 50,
+      },
     );
     return asJsonList(asJson(data)['temples']).map(Temple.fromJson).toList();
   }
 
+  /// `GET /api/temples/{id}`
+  Future<Temple> temple(String id) async => Temple.fromJson(
+    asJson(asJson(await _api.get('/api/temples/$id'))['temple']),
+  );
+
+  /// `GET /api/temples/states`
+  Future<List<NamedCount>> templeStates() async => asJsonList(
+    asJson(await _api.get('/api/temples/states'))['states'],
+  ).map(NamedCount.fromJson).where((s) => s.name.isNotEmpty).toList();
+
+  /// `GET /api/temples/deities`
+  Future<List<NamedCount>> templeDeities() async => asJsonList(
+    asJson(await _api.get('/api/temples/deities'))['deities'],
+  ).map(NamedCount.fromJson).where((s) => s.name.isNotEmpty).toList();
+
+  /// `GET /api/temples/stats`
+  Future<Json> templeStats() async =>
+      asJson(await _api.get('/api/temples/stats'));
+
   /// `GET /api/scriptures`
-  Future<List<Json>> scriptures() async {
+  Future<List<Scripture>> scriptures() async {
     final data = await _api.get('/api/scriptures');
-    return asJsonList(data is Map ? data['data'] : data);
+    return asJsonList(
+      data is Map ? data['data'] : data,
+    ).map(Scripture.fromJson).toList();
   }
 
-  /// `GET /api/scriptures/verse/random`
-  Future<Json> randomVerse() async =>
-      asJson(await _api.get('/api/scriptures/verse/random'));
+  /// `GET /api/scriptures/{id}` — metadata plus its sections.
+  Future<Scripture> scripture(String id) async => Scripture.fromJson(
+    asJson(asJson(await _api.get('/api/scriptures/$id'))['data']),
+  );
+
+  /// `GET /api/scriptures/{id}/sections/{n}?skip&limit`
+  Future<VersePage> scriptureSection(
+    String id,
+    int section, {
+    int skip = 0,
+    int limit = 30,
+  }) async {
+    final d = asJson(
+      asJson(
+        await _api.get(
+          '/api/scriptures/$id/sections/$section',
+          query: {'skip': skip, 'limit': limit},
+        ),
+      )['data'],
+    );
+    return VersePage(
+      verses: asJsonList(d['verses']).map(Verse.fromJson).toList(),
+      total: integer(d['total']),
+      hasMore: boolean(d['has_more']),
+    );
+  }
+
+  /// `GET /api/scriptures/{id}/search?q=`
+  Future<List<Verse>> searchScripture(String id, String q) async {
+    final d = asJson(
+      asJson(
+        await _api.get('/api/scriptures/$id/search', query: {'q': q}),
+      )['data'],
+    );
+    return asJsonList(d['results']).map(Verse.fromJson).toList();
+  }
+
+  /// `GET /api/scriptures/verse/random` — null when no verses are loaded.
+  Future<Verse?> randomVerse() async {
+    final d = asJson(await _api.get('/api/scriptures/verse/random'))['data'];
+    return d is Map ? Verse.fromJson(asJson(d)) : null;
+  }
+
+  /// `POST /api/translate` → translated text.
+  Future<String> translate(String text, String targetLang) async {
+    final d = asJson(
+      await _api.post(
+        '/api/translate',
+        body: {
+          'text': text.length > 1500 ? text.substring(0, 1500) : text,
+          'target_language': targetLang,
+        },
+      ),
+    );
+    return str(d['translated'] ?? d['translated_text']);
+  }
 }

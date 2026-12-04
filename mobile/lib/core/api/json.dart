@@ -49,8 +49,23 @@ bool boolean(Object? v, [bool fallback = false]) {
 DateTime? date(Object? v) {
   if (v == null) return null;
   if (v is DateTime) return v;
-  return DateTime.tryParse(v.toString())?.toLocal();
+  var s = v.toString().trim();
+  // The backend stores UTC but often serialises it without a zone
+  // ("2026-12-04T05:42:34.268"); Dart would read that as local time.
+  // Date-only values ("2026-12-04") stay local calendar dates.
+  if (s.contains('T') && !_hasZone.hasMatch(s)) s = '${s}Z';
+  return DateTime.tryParse(s)?.toLocal();
 }
+
+/// For values the app itself sent as local wall-clock time without a zone
+/// (e.g. `booking_date`): read them back as local, not UTC.
+DateTime? localDate(Object? v) {
+  if (v == null) return null;
+  if (v is DateTime) return v;
+  return DateTime.tryParse(v.toString());
+}
+
+final _hasZone = RegExp(r'(Z|[+-]\d{2}:?\d{2})$', caseSensitive: false);
 
 List<String> strList(Object? v) {
   if (v is List) return v.map((e) => e.toString()).toList();

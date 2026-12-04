@@ -51,6 +51,12 @@ dependencies:
   url_launcher: ^6.3.3
   flutter_localizations:
     sdk: flutter
+  shimmer: ^4.0.0
+  flutter_animate: ^4.5.2
+  google_nav_bar: ^5.0.7
+  smooth_page_indicator: ^3.0.0
+  just_audio: ^0.10.6
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

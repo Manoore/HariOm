@@ -15,6 +15,7 @@ import '../../common/presentation/role_shell.dart';
 import '../../video/video_room_screen.dart';
 import '../data/priest_repository.dart';
 import 'availability_screen.dart';
+import 'priest_studio.dart';
 
 final priestAnalyticsProvider = FutureProvider.autoDispose<Json>(
   (ref) => ref.watch(priestRepositoryProvider).analytics(),
@@ -62,6 +63,12 @@ class PriestHome extends StatelessWidget {
           icon: Icons.local_florist_outlined,
           selectedIcon: Icons.local_florist,
           builder: (_) => const _ServicesTab(),
+        ),
+        ShellTab(
+          label: 'Studio',
+          icon: Icons.auto_awesome_mosaic_outlined,
+          selectedIcon: Icons.auto_awesome_mosaic_rounded,
+          builder: (_) => const PriestStudioTab(),
         ),
       ],
     );

@@ -162,7 +162,7 @@ class Booking {
         priestName: str(j['priest_name']),
         userName: str(j['user_name']),
         userPhone: strOrNull(j['user_phone']),
-        bookingDate: date(j['booking_date']),
+        bookingDate: localDate(j['booking_date']),
         bookingType: str(j['booking_type'], 'online'),
         slotStart: strOrNull(j['slot_start']),
         slotEnd: strOrNull(j['slot_end']),
@@ -536,6 +536,10 @@ class Temple {
     this.city = '',
     this.state = '',
     this.description = '',
+    this.story = '',
+    this.visitingGuide = '',
+    this.architecture = '',
+    this.mentionInScripture = '',
     this.image,
   });
 
@@ -544,16 +548,185 @@ class Temple {
   final String deity;
   final String city;
   final String state;
+
+  /// Overview (`info` on the API).
   final String description;
+  final String story;
+  final String visitingGuide;
+  final String architecture;
+  final String mentionInScripture;
   final String? image;
 
+  bool get hasDetails => [
+    description,
+    story,
+    visitingGuide,
+    architecture,
+    mentionInScripture,
+  ].any((s) => s.trim().isNotEmpty);
+
   factory Temple.fromJson(Json j) => Temple(
-        id: str(j['id'] ?? j['_id']),
-        name: str(j['name']),
-        deity: str(j['deity'] ?? j['main_deity']),
-        city: str(j['city'] ?? j['location']),
-        state: str(j['state']),
-        description: str(j['info'] ?? j['description']),
-        image: strOrNull(j['image_url'] ?? j['image']),
-      );
+    id: str(j['id'] ?? j['_id']),
+    name: str(j['name']),
+    deity: str(j['deity'] ?? j['main_deity']),
+    city: str(j['city'] ?? j['location']),
+    state: str(j['state']),
+    description: str(j['info'] ?? j['description']),
+    story: str(j['story']),
+    visitingGuide: str(j['visiting_guide']),
+    architecture: str(j['architecture']),
+    mentionInScripture: str(j['mention_in_scripture']),
+    image: strOrNull(j['image_url'] ?? j['image']),
+  );
+}
+
+/// A name with a count, e.g. a state or deity filter (`/api/temples/states`).
+class NamedCount {
+  const NamedCount(this.name, this.count);
+  final String name;
+  final int count;
+
+  factory NamedCount.fromJson(Json j) =>
+      NamedCount(str(j['name']), integer(j['count']));
+}
+
+/// Scripture metadata (`GET /api/scriptures`, `/api/scriptures/{id}`).
+class Scripture {
+  const Scripture({
+    required this.id,
+    required this.name,
+    this.nameHindi = '',
+    this.description = '',
+    this.category = '',
+    this.totalVerses = 0,
+    this.sections = const [],
+  });
+
+  final String id;
+  final String name;
+  final String nameHindi;
+  final String description;
+
+  /// `veda` or `itihasa`.
+  final String category;
+  final int totalVerses;
+  final List<ScriptureSection> sections;
+
+  factory Scripture.fromJson(Json j) => Scripture(
+    id: str(j['scripture_id'] ?? j['id']),
+    name: str(j['name']),
+    nameHindi: str(j['name_hindi']),
+    description: str(j['description']),
+    category: str(j['category']),
+    totalVerses: integer(j['total_verses']),
+    sections: asJsonList(j['sections']).map(ScriptureSection.fromJson).toList(),
+  );
+}
+
+class ScriptureSection {
+  const ScriptureSection({
+    required this.number,
+    required this.name,
+    this.nameHindi = '',
+    this.type = 'section',
+    this.verseCount = 0,
+  });
+
+  final int number;
+  final String name;
+  final String nameHindi;
+
+  /// chapter, kanda, mandala, book…
+  final String type;
+  final int verseCount;
+
+  factory ScriptureSection.fromJson(Json j) => ScriptureSection(
+    number: integer(j['section_num']),
+    name: str(j['section_name'], 'Section ${integer(j['section_num'])}'),
+    nameHindi: str(j['section_name_hindi']),
+    type: str(j['section_type'], 'section'),
+    verseCount: integer(j['verse_count']),
+  );
+}
+
+/// One verse (`scripture_verses` collection).
+class Verse {
+  const Verse({
+    required this.scriptureId,
+    required this.text,
+    this.scriptureName = '',
+    this.sectionNum = 0,
+    this.sectionName = '',
+    this.verseNum = 0,
+    this.sargaNum = 0,
+    this.chapterNum = 0,
+    this.suktaNum = 0,
+    this.verseType = '',
+    this.translations = const {},
+    this.commentaries = const {},
+  });
+
+  final String scriptureId;
+  final String scriptureName;
+  final int sectionNum;
+  final String sectionName;
+  final int verseNum;
+  final int sargaNum;
+  final int chapterNum;
+  final int suktaNum;
+  final String verseType;
+  final String text;
+
+  /// Author/translator → text.
+  final Map<String, String> translations;
+  final Map<String, String> commentaries;
+
+  /// "Sarga 3, Verse 12", "Sukta 4", "Verse 7"… (same rules as the web).
+  String get reference {
+    final parts = <String>[
+      if (sargaNum > 0) 'Sarga $sargaNum',
+      if (chapterNum > 0) 'Ch $chapterNum',
+      if (suktaNum > 0) 'Sukta $suktaNum',
+      if (verseNum > 0) 'Verse $verseNum',
+    ];
+    return parts.join(', ');
+  }
+
+  static Map<String, String> _texts(Object? v) {
+    final out = <String, String>{};
+    asJson(v).forEach((k, val) {
+      final t = val is Map
+          ? str(val['text'] ?? val.values.join('\n'))
+          : str(val);
+      if (t.trim().isNotEmpty) out[k] = t.trim();
+    });
+    return out;
+  }
+
+  factory Verse.fromJson(Json j) => Verse(
+    scriptureId: str(j['scripture_id']),
+    scriptureName: str(j['scripture_name']),
+    sectionNum: integer(j['section_num']),
+    sectionName: str(j['section_name']),
+    verseNum: integer(j['verse_num']),
+    sargaNum: integer(j['sarga_num']),
+    chapterNum: integer(j['chapter_num']),
+    suktaNum: integer(j['sukta_num']),
+    verseType: str(j['verse_type']),
+    text: str(j['text']).trim(),
+    translations: _texts(j['translations']),
+    commentaries: _texts(j['commentaries']),
+  );
+}
+
+/// A page of verses from `/api/scriptures/{id}/sections/{n}`.
+class VersePage {
+  const VersePage({
+    required this.verses,
+    required this.total,
+    required this.hasMore,
+  });
+  final List<Verse> verses;
+  final int total;
+  final bool hasMore;
 }

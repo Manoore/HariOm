@@ -10,6 +10,7 @@ import '../../auth/application/auth_controller.dart';
 import '../../auth/domain/app_user.dart';
 import '../../common/presentation/role_shell.dart';
 import '../data/admin_repository.dart';
+import 'admin_tools.dart';
 
 final adminStatsProvider = FutureProvider.autoDispose<Json>(
   (ref) => ref.watch(adminRepositoryProvider).stats(),
@@ -52,6 +53,12 @@ class AdminHome extends StatelessWidget {
           icon: Icons.people_outline,
           selectedIcon: Icons.people,
           builder: (_) => const _UsersTab(),
+        ),
+        ShellTab(
+          label: 'Tools',
+          icon: Icons.handyman_outlined,
+          selectedIcon: Icons.handyman_rounded,
+          builder: (_) => const AdminToolsTab(),
         ),
       ],
     );

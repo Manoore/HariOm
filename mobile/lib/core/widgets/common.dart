@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +6,7 @@ import '../api/api_exception.dart';
 import '../i18n/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import 'ui_kit.dart';
 
 /// Renders loading / error / data for an [AsyncValue] with a retry button.
 class AsyncView<T> extends StatelessWidget {
@@ -13,26 +15,23 @@ class AsyncView<T> extends StatelessWidget {
     required this.value,
     required this.data,
     this.onRetry,
+    this.loading,
   });
 
   final AsyncValue<T> value;
   final Widget Function(T data) data;
   final VoidCallback? onRetry;
 
+  /// Placeholder while loading; defaults to shimmering card rows.
+  final Widget? loading;
+
   @override
   Widget build(BuildContext context) {
     return value.when(
       data: data,
-      loading: () => const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: CircularProgressIndicator(),
-        ),
-      ),
-      error: (e, _) => ErrorState(
-        message: ApiException.messageOf(e),
-        onRetry: onRetry,
-      ),
+      loading: () => loading ?? const SkeletonList(count: 3),
+      error: (e, _) =>
+          ErrorState(message: ApiException.messageOf(e), onRetry: onRetry),
     );
   }
 }
@@ -50,7 +49,11 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 40, color: AppColors.danger),
+            const IconBubble(
+              icon: Icons.cloud_off_rounded,
+              color: AppColors.danger,
+              size: 56,
+            ),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             if (onRetry != null) ...[
@@ -84,12 +87,16 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.saffronLight),
+            IconBubble(icon: icon, color: AppColors.saffronLight, size: 64),
             const SizedBox(height: 12),
+            const SizedBox(height: 4),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 15,
+              ),
             ),
           ],
         ),
@@ -106,7 +113,7 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+      padding: const EdgeInsets.fromLTRB(20, 24, 16, 10),
       child: Row(
         children: [
           Expanded(
@@ -134,26 +141,25 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (icon != null) Icon(icon, color: color),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
+    return SoftCard(
+      padding: const EdgeInsets.all(14),
+      shadowTint: color,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (icon != null) IconBubble(icon: icon!, color: color, size: 34),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
             ),
-            const SizedBox(height: 2),
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ],
       ),
     );
   }
@@ -234,8 +240,8 @@ class Avatar extends StatelessWidget {
     final hasUrl = url != null && url!.startsWith('http');
     return CircleAvatar(
       radius: radius,
-      backgroundColor: AppColors.saffron.withValues(alpha: 0.2),
-      foregroundImage: hasUrl ? NetworkImage(url!) : null,
+      backgroundColor: AppColors.cream,
+      foregroundImage: hasUrl ? CachedNetworkImageProvider(url!) : null,
       child: Text(
         initial,
         style: TextStyle(
@@ -258,37 +264,85 @@ class GreetingBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      padding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: AppColors.saffronGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.sindoor.withValues(alpha: 0.35),
+            blurRadius: 28,
+            offset: const Offset(0, 14),
+          ),
+        ],
       ),
-      child: Row(
+      child: Stack(
         children: [
-          Expanded(
+          // Soft glowing halo behind the Om.
+          Positioned(
+            right: -30,
+            top: -30,
+            child: Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.45),
+                    Colors.white.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 18,
+            top: 10,
+            child: Text(
+              'ॐ',
+              style: TextStyle(
+                fontSize: 64,
+                color: Colors.white.withValues(alpha: 0.95),
+                shadows: [
+                  Shadow(
+                    color: AppColors.maroon.withValues(alpha: 0.35),
+                    blurRadius: 12,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 22, 110, 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: AppTheme.headingFont,
                     color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 24,
+                    height: 1.15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     subtitle!,
-                    style: const TextStyle(color: Colors.white70),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ],
             ),
           ),
-          const Text('ॐ', style: TextStyle(fontSize: 40, color: Colors.white)),
         ],
       ),
     );

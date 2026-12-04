@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/ui_kit.dart';
 import '../application/auth_controller.dart';
 import '../data/identity_gateway.dart';
 import '../domain/app_user.dart';
@@ -104,231 +107,449 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   String _roleLabel(UserRole r) => switch (r) {
-        UserRole.devotee => context.tr('auth.devotee', 'Devotee'),
-        UserRole.priest => context.tr('auth.priest', 'Priest'),
-        UserRole.astrologer => context.tr('auth.astrologer', 'Astrologer'),
-        UserRole.shopOwner => context.tr('auth.shopOwner', 'Shop Owner'),
-        _ => r.apiValue,
-      };
+    UserRole.devotee => context.tr('auth.devotee', 'Devotee'),
+    UserRole.priest => context.tr('auth.priest', 'Priest'),
+    UserRole.astrologer => context.tr('auth.astrologer', 'Astrologer'),
+    UserRole.shopOwner => context.tr('auth.shopOwner', 'Shop Owner'),
+    _ => r.apiValue,
+  };
 
   @override
   Widget build(BuildContext context) {
     final loading = ref.watch(authControllerProvider).isLoading;
+    final compact = MediaQuery.of(context).size.height < 720;
 
-    return Scaffold(
-      backgroundColor: AppColors.cream,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'ॐ',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 56, color: AppColors.saffron),
-                    ),
-                    Text(
-                      context.tr('common.appName', 'Divine App'),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _isRegister
-                          ? context.tr('auth.register', 'Register')
-                          : context.tr('auth.login', 'Login'),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 24),
-                    if (_isRegister) ...[
-                      Text(
-                        context.tr('auth.selectRole', 'I am a'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.maroonDark,
+        body: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            children: [
+              _Hero(
+                subtitle: _isRegister
+                    ? context.tr('auth.register', 'Register')
+                    : context.tr('auth.login', 'Login'),
+              ),
+              Container(
+                width: double.infinity,
+                constraints: BoxConstraints(
+                  minHeight: MediaQuery.of(context).size.height * 0.76,
+                ),
+                decoration: const BoxDecoration(
+                  color: AppColors.canvas,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                ),
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  compact ? 20 : 28,
+                  24,
+                  24 + MediaQuery.of(context).padding.bottom,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final r in UserRole.selfRegistrable)
-                            ChoiceChip(
-                              key: Key('role_${r.apiValue}'),
-                              label: Text(_roleLabel(r)),
-                              selected: _role == r,
-                              selectedColor: AppColors.saffronLight,
-                              onSelected: (_) => setState(() => _role = r),
+                          if (_isRegister) ...[
+                            Text(
+                              context.tr('auth.selectRole', 'I am a'),
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        key: const Key('name_field'),
-                        controller: _name,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: InputDecoration(
-                          labelText: context.tr('profile.name', 'Name'),
-                          prefixIcon: const Icon(Icons.person_outline),
-                        ),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'Please enter your name'
-                            : null,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: _phone,
-                        keyboardType: TextInputType.phone,
-                        decoration: InputDecoration(
-                          labelText:
-                              '${context.tr('auth.phone', 'Phone')} (optional)',
-                          prefixIcon: const Icon(Icons.phone_outlined),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    TextFormField(
-                      key: const Key('email_field'),
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      decoration: InputDecoration(
-                        labelText: context.tr('auth.email', 'Email'),
-                        prefixIcon: const Icon(Icons.email_outlined),
-                      ),
-                      validator: (v) {
-                        final s = v?.trim() ?? '';
-                        if (s.isEmpty) return 'Please enter your email';
-                        if (!s.contains('@') || !s.contains('.')) {
-                          return 'Please enter a valid email address';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      key: const Key('password_field'),
-                      controller: _password,
-                      obscureText: _obscure,
-                      autofillHints: const [AutofillHints.password],
-                      decoration: InputDecoration(
-                        labelText: context.tr('auth.password', 'Password'),
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscure ? Icons.visibility : Icons.visibility_off,
-                          ),
-                          onPressed: () =>
-                              setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      validator: (v) {
-                        if (v == null || v.isEmpty) {
-                          return 'Please enter your password';
-                        }
-                        if (_isRegister && v.length < 6) {
-                          return 'Password should be at least 6 characters';
-                        }
-                        return null;
-                      },
-                      onFieldSubmitted: (_) => _submit(),
-                    ),
-                    if (!_isRegister)
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: loading ? null : _forgotPassword,
-                          child: Text(
-                            context.tr(
-                              'auth.forgotPassword',
-                              'Forgot Password?',
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final r in UserRole.selfRegistrable)
+                                  ChoiceChip(
+                                    key: Key('role_${r.apiValue}'),
+                                    label: Text(_roleLabel(r)),
+                                    selected: _role == r,
+                                    selectedColor: AppColors.saffron,
+                                    labelStyle: TextStyle(
+                                      color: _role == r
+                                          ? Colors.white
+                                          : AppColors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    onSelected: (_) =>
+                                        setState(() => _role = r),
+                                  ),
+                              ],
                             ),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              key: const Key('name_field'),
+                              controller: _name,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: InputDecoration(
+                                labelText: context.tr('profile.name', 'Name'),
+                                prefixIcon: const Icon(Icons.person_outline),
+                              ),
+                              validator: (v) => (v == null || v.trim().isEmpty)
+                                  ? 'Please enter your name'
+                                  : null,
+                            ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _phone,
+                              keyboardType: TextInputType.phone,
+                              decoration: InputDecoration(
+                                labelText:
+                                    '${context.tr('auth.phone', 'Phone')} (optional)',
+                                prefixIcon: const Icon(Icons.phone_outlined),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          TextFormField(
+                            key: const Key('email_field'),
+                            controller: _email,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.email],
+                            decoration: InputDecoration(
+                              labelText: context.tr('auth.email', 'Email'),
+                              prefixIcon: const Icon(Icons.email_outlined),
+                            ),
+                            validator: (v) {
+                              final s = v?.trim() ?? '';
+                              if (s.isEmpty) return 'Please enter your email';
+                              if (!s.contains('@') || !s.contains('.')) {
+                                return 'Please enter a valid email address';
+                              }
+                              return null;
+                            },
                           ),
-                        ),
-                      )
-                    else
-                      const SizedBox(height: 16),
-                    FilledButton(
-                      key: const Key('submit_button'),
-                      onPressed: loading ? null : _submit,
-                      child: loading
-                          ? const SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            key: const Key('password_field'),
+                            controller: _password,
+                            obscureText: _obscure,
+                            autofillHints: const [AutofillHints.password],
+                            decoration: InputDecoration(
+                              labelText: context.tr(
+                                'auth.password',
+                                'Password',
+                              ),
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscure
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
+                                ),
+                                onPressed: () =>
+                                    setState(() => _obscure = !_obscure),
+                              ),
+                            ),
+                            validator: (v) {
+                              if (v == null || v.isEmpty) {
+                                return 'Please enter your password';
+                              }
+                              if (_isRegister && v.length < 6) {
+                                return 'Password should be at least 6 characters';
+                              }
+                              return null;
+                            },
+                            onFieldSubmitted: (_) => _submit(),
+                          ),
+                          if (!_isRegister)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: loading ? null : _forgotPassword,
+                                child: Text(
+                                  context.tr(
+                                    'auth.forgotPassword',
+                                    'Forgot Password?',
+                                  ),
+                                ),
                               ),
                             )
-                          : Text(
-                              _isRegister
-                                  ? context.tr('auth.register', 'Register')
-                                  : context.tr('auth.login', 'Login'),
-                            ),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      key: const Key('google_button'),
-                      onPressed: loading ? null : _google,
-                      icon: const Text(
-                        'G',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.saffronDark,
-                        ),
-                      ),
-                      label: Text(
-                        context.tr(
-                          'auth.loginWithGoogle',
-                          'Continue with Google',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      key: const Key('phone_button'),
-                      onPressed: loading ? null : _openPhoneAuth,
-                      icon: const Icon(
-                        Icons.phone_android,
-                        color: AppColors.saffronDark,
-                      ),
-                      label: Text(
-                        context.tr(
-                          'auth.loginWithPhone',
-                          'Continue with Phone (OTP)',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextButton(
-                      key: const Key('toggle_mode'),
-                      onPressed: loading
-                          ? null
-                          : () => setState(() => _isRegister = !_isRegister),
-                      child: Text(
-                        _isRegister
-                            ? context.tr(
-                                'auth.haveAccount',
-                                'Already have an account? Login',
-                              )
-                            : context.tr(
-                                'auth.noAccount',
-                                "Don't have an account? Register",
+                          else
+                            const SizedBox(height: 16),
+                          _GradientButton(
+                            key: const Key('submit_button'),
+                            onPressed: loading ? null : _submit,
+                            child: loading
+                                ? const SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text(
+                                    _isRegister
+                                        ? context.tr(
+                                            'auth.register',
+                                            'Register',
+                                          )
+                                        : context.tr('auth.login', 'Login'),
+                                  ),
+                          ),
+                          if (compact)
+                            const SizedBox(height: 12)
+                          else ...[
+                            const SizedBox(height: 12),
+                            const _OrDivider(),
+                            const SizedBox(height: 16),
+                          ],
+                          OutlinedButton.icon(
+                            key: const Key('google_button'),
+                            onPressed: loading ? null : _google,
+                            icon: const _GoogleMark(),
+                            label: Text(
+                              context.tr(
+                                'auth.loginWithGoogle',
+                                'Continue with Google',
                               ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            key: const Key('phone_button'),
+                            onPressed: loading ? null : _openPhoneAuth,
+                            icon: const Icon(
+                              Icons.phone_android,
+                              color: AppColors.saffronDark,
+                            ),
+                            label: Text(
+                              context.tr(
+                                'auth.loginWithPhone',
+                                'Continue with Phone (OTP)',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TextButton(
+                            key: const Key('toggle_mode'),
+                            onPressed: loading
+                                ? null
+                                : () => setState(
+                                    () => _isRegister = !_isRegister,
+                                  ),
+                            child: Text(
+                              _isRegister
+                                  ? context.tr(
+                                      'auth.haveAccount',
+                                      'Already have an account? Login',
+                                    )
+                                  : context.tr(
+                                      'auth.noAccount',
+                                      "Don't have an account? Register",
+                                    ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+                          const _LanguagePicker(),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const _LanguagePicker(),
+                  ),
+                ),
+              ).enter(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Glowing Om, brand name and the current mode on a temple gradient.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.subtitle});
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    // Short screens (e.g. iPhone SE) get a slim one-row header so the
+    // whole form, including "Don't have an account?", stays on screen.
+    final compact = MediaQuery.of(context).size.height < 720;
+    final orb = compact ? 56.0 : 76.0;
+    final om =
+        Container(
+              width: orb,
+              height: orb,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppColors.gold.withValues(alpha: 0.55),
+                    AppColors.saffron.withValues(alpha: 0.15),
+                    Colors.transparent,
+                  ],
+                  stops: const [0, 0.55, 1],
+                ),
+              ),
+              child: Text(
+                'ॐ',
+                style: TextStyle(
+                  fontSize: orb * 0.58,
+                  height: 1.1,
+                  color: AppColors.gold,
+                  shadows: const [
+                    Shadow(color: AppColors.saffron, blurRadius: 24),
                   ],
                 ),
               ),
+            )
+            .animate()
+            .scaleXY(
+              begin: 0.7,
+              end: 1,
+              duration: 600.ms,
+              curve: Curves.easeOutBack,
+            )
+            .fadeIn(duration: 400.ms);
+    final title = Text(
+      context.tr('common.appName', 'Divine App'),
+      style: AppTheme.brandTitle.copyWith(
+        color: Colors.white,
+        fontSize: compact ? 22 : 30,
+      ),
+    );
+    final sub = Text(
+      subtitle,
+      style: TextStyle(
+        color: Colors.white.withValues(alpha: 0.8),
+        fontSize: compact ? 13 : 15,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(gradient: AppColors.templeGradient),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        MediaQuery.of(context).padding.top + (compact ? 10 : 4),
+        24,
+        compact ? 16 : 22,
+      ),
+      child: compact
+          ? Row(
+              children: [
+                om,
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [title, sub],
+                ),
+              ],
+            )
+          : Column(
+              children: [
+                om,
+                const SizedBox(height: 4),
+                title,
+                const SizedBox(height: 2),
+                sub,
+              ],
             ),
+    );
+  }
+}
+
+class _GradientButton extends StatelessWidget {
+  const _GradientButton({
+    super.key,
+    required this.onPressed,
+    required this.child,
+  });
+  final VoidCallback? onPressed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return Pressable(
+      onTap: onPressed,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 150),
+        opacity: enabled ? 1 : 0.7,
+        child: Container(
+          height: 54,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: AppColors.saffronGradient,
+            borderRadius: BorderRadius.circular(27),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.sindoor.withValues(alpha: 0.35),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            context.tr('auth.or', 'or'),
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
+        const Expanded(child: Divider()),
+      ],
+    );
+  }
+}
+
+/// Four-colour "G" without bundling an image asset.
+class _GoogleMark extends StatelessWidget {
+  const _GoogleMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      shaderCallback: (r) => const SweepGradient(
+        colors: [
+          Color(0xFF4285F4),
+          Color(0xFF34A853),
+          Color(0xFFFBBC05),
+          Color(0xFFEA4335),
+          Color(0xFF4285F4),
+        ],
+        stops: [0, 0.3, 0.5, 0.75, 1],
+      ).createShader(r),
+      child: const Text(
+        'G',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+          color: Colors.white,
         ),
       ),
     );

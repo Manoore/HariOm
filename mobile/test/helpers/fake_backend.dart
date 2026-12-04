@@ -12,6 +12,7 @@ import 'package:hariom_app/core/api/api_client.dart';
 import 'package:hariom_app/features/auth/application/auth_controller.dart';
 import 'package:hariom_app/features/auth/data/identity_gateway.dart';
 import 'package:hariom_app/features/auth/domain/app_user.dart';
+import 'package:hariom_app/features/auth/presentation/splash_screen.dart';
 import 'package:hariom_app/features/payments/payment_gateway.dart';
 
 /// A request the app sent to the fake backend.
@@ -200,6 +201,7 @@ List<Override> testOverrides(
 }) {
   final id = identity ?? FakeIdentityGateway();
   return [
+    splashMinDurationProvider.overrideWithValue(Duration.zero),
     identityGatewayProvider.overrideWithValue(id),
     idTokenGetterProvider.overrideWithValue(id.idToken),
     dioProvider.overrideWith((ref) {

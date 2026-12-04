@@ -8,6 +8,8 @@ import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/common.dart';
+import '../../../core/widgets/ui_kit.dart';
+import '../../../shared/models.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../payments/pay_flow.dart';
 import '../application/devotee_providers.dart';
@@ -36,83 +38,209 @@ class CartScreen extends ConsumerWidget {
                 icon: Icons.shopping_bag_outlined,
                 message: context.tr('store.emptyCart', 'Your cart is empty'),
               )
-            : Column(
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        for (final i in c.items)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            i.name,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium,
-                                          ),
-                                          Text(rupees(i.price)),
-                                        ],
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.remove_circle_outline),
-                                      onPressed: () =>
-                                          setQty(i.productId, i.quantity - 1),
-                                    ),
-                                    Text('${i.quantity}'),
-                                    IconButton(
-                                      icon: const Icon(Icons.add_circle_outline),
-                                      onPressed: i.quantity >= i.stock
-                                          ? null
-                                          : () => setQty(
-                                                i.productId,
-                                                i.quantity + 1,
-                                              ),
-                                    ),
-                                  ],
-                                ),
+                  for (var n = 0; n < c.items.length; n++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _CartItemCard(
+                        item: c.items[n],
+                        onMinus: () => setQty(
+                          c.items[n].productId,
+                          c.items[n].quantity - 1,
+                        ),
+                        onPlus: c.items[n].quantity >= c.items[n].stock
+                            ? null
+                            : () => setQty(
+                                c.items[n].productId,
+                                c.items[n].quantity + 1,
                               ),
-                            ),
-                          ),
-                      ],
+                      ).enter(index: n),
                     ),
-                  ),
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${context.tr('store.subtotal', 'Subtotal')}: '
-                              '${rupees(c.total)}',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ),
-                          FilledButton(
-                            onPressed: () => context.push('/devotee/checkout'),
-                            child: Text(
-                              context.tr('store.checkout', 'Checkout'),
-                            ),
-                          ),
-                        ],
-                      ),
+                  const SizedBox(height: 4),
+                  SoftCard(
+                    child: Column(
+                      children: [
+                        SummaryRow(
+                          '${context.tr('store.subtotal', 'Subtotal')} '
+                          '(${_count(c.items)})',
+                          rupees(c.total),
+                        ),
+                        const SummaryRow('Shipping & taxes', 'At checkout'),
+                      ],
                     ),
                   ),
                 ],
               ),
+      ),
+      bottomNavigationBar: cart.value?.items.isNotEmpty == true
+          ? BottomActionBar(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.tr('store.subtotal', 'Subtotal'),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          rupees(cart.value!.total),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 180,
+                    child: GradientButton(
+                      label: context.tr('store.checkout', 'Checkout'),
+                      icon: Icons.arrow_forward_rounded,
+                      onPressed: () => context.push('/devotee/checkout'),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+class _CartItemCard extends StatelessWidget {
+  const _CartItemCard({
+    required this.item,
+    required this.onMinus,
+    required this.onPlus,
+  });
+  final CartItem item;
+  final VoidCallback onMinus;
+  final VoidCallback? onPlus;
+
+  @override
+  Widget build(BuildContext context) {
+    return SoftCard(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: SizedBox(
+              width: 76,
+              height: 76,
+              child: AppImage(url: item.image),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  rupees(item.price),
+                  style: const TextStyle(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _Stepper(
+                      quantity: item.quantity,
+                      onMinus: onMinus,
+                      onPlus: onPlus,
+                    ),
+                    const Spacer(),
+                    Text(
+                      rupees(item.subtotal),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.saffronDark,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact − qty + control.
+class _Stepper extends StatelessWidget {
+  const _Stepper({
+    required this.quantity,
+    required this.onMinus,
+    required this.onPlus,
+  });
+  final int quantity;
+  final VoidCallback onMinus;
+  final VoidCallback? onPlus;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget btn(IconData icon, VoidCallback? onTap, String tip) => Tooltip(
+      message: tip,
+      child: Pressable(
+        onTap: onTap,
+        scale: 0.85,
+        child: Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            color: onTap == null ? AppColors.border : null,
+            gradient: onTap == null ? null : AppColors.saffronGradient,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 18, color: Colors.white),
+        ),
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.canvas,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          btn(
+            quantity <= 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
+            onMinus,
+            quantity <= 1 ? 'Remove' : 'Decrease',
+          ),
+          SizedBox(
+            width: 32,
+            child: Text(
+              '$quantity',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+          btn(Icons.add_rounded, onPlus, 'Increase'),
+        ],
       ),
     );
   }
@@ -210,88 +338,183 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            TextFormField(
-              controller: _name,
-              decoration: const InputDecoration(labelText: 'Full name'),
-              validator: required,
+            const _Section(
+              icon: Icons.local_shipping_rounded,
+              title: 'Delivery details',
             ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Phone'),
-              validator: required,
+            SoftCard(
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _name,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Full name',
+                      prefixIcon: Icon(Icons.person_outline_rounded),
+                    ),
+                    validator: required,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Phone',
+                      prefixIcon: Icon(Icons.phone_outlined),
+                    ),
+                    validator: required,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _address,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Shipping address',
+                      prefixIcon: Icon(Icons.home_outlined),
+                    ),
+                    validator: required,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _city,
+                    decoration: const InputDecoration(
+                      labelText: 'City',
+                      prefixIcon: Icon(Icons.location_city_rounded),
+                    ),
+                    validator: required,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _notes,
+                    decoration: const InputDecoration(
+                      labelText: 'Notes (optional)',
+                      prefixIcon: Icon(Icons.edit_note_rounded),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _address,
-              maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Shipping address'),
-              validator: required,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _city,
-              decoration: const InputDecoration(labelText: 'City'),
-              validator: required,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _notes,
-              decoration: const InputDecoration(labelText: 'Notes (optional)'),
-            ),
-            const SizedBox(height: 20),
-            if (cart != null)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final i in cart.items)
-                        Text('${i.name} × ${i.quantity}  ${rupees(i.subtotal)}'),
-                      const Divider(),
-                      Text(
-                        '${context.tr('store.subtotal', 'Subtotal')}: '
-                        '${rupees(cart.total)}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+            if (cart != null) ...[
+              const _Section(
+                icon: Icons.receipt_long_rounded,
+                title: 'Order summary',
+              ),
+              SoftCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final i in cart.items)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: SizedBox(
+                                width: 44,
+                                height: 44,
+                                child: AppImage(url: i.image),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                '${i.name} × ${i.quantity}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(rupees(i.subtotal)),
+                          ],
+                        ),
                       ),
-                      if (fees != null)
-                        Text(
+                    const Divider(height: 20),
+                    SummaryRow(
+                      context.tr('store.subtotal', 'Subtotal'),
+                      rupees(cart.total),
+                      bold: true,
+                    ),
+                    if (fees != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
                           'Shipping, platform fee and '
                           '${str(asJson(fees['tax'])['label'], 'GST')} are '
                           'calculated by the server at payment.',
-                          style: Theme.of(context).textTheme.bodySmall,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: _submitting ? null : _placeOrder,
-              child: _submitting
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(context.tr('store.placeOrder', 'Place Order')),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Secure payment via Razorpay (UPI, cards, netbanking).',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary),
+            ],
+            const SizedBox(height: 16),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.verified_user_rounded,
+                  size: 15,
+                  color: AppColors.success,
+                ),
+                SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Secure payment via Razorpay (UPI, cards, netbanking).',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
       ),
+      bottomNavigationBar: BottomActionBar(
+        child: GradientButton(
+          label: context.tr('store.placeOrder', 'Place Order'),
+          icon: Icons.lock_rounded,
+          loading: _submitting,
+          onPressed: _placeOrder,
+        ),
+      ),
     );
   }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.icon, required this.title});
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: AppColors.saffronDark),
+          const SizedBox(width: 8),
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ],
+      ),
+    );
+  }
+}
+
+String _count(List<CartItem> items) {
+  final n = items.fold<int>(0, (a, i) => a + i.quantity);
+  return n == 1 ? '1 item' : '$n items';
 }

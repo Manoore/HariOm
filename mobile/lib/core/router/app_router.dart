@@ -38,6 +38,7 @@ const _rolePrefixes = ['/devotee', '/priest', '/astrologer', '/shop', '/admin'];
 class _AuthRefresh extends ChangeNotifier {
   _AuthRefresh(Ref ref) {
     ref.listen(authControllerProvider, (_, _) => notifyListeners());
+    ref.listen(splashDoneProvider, (_, _) => notifyListeners());
   }
 }
 
@@ -55,6 +56,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (auth.isLoading && !auth.hasValue) {
         return loc == '/splash' ? null : '/splash';
       }
+      // Let the opening screen finish its welcome on cold start.
+      if (loc == '/splash' && !ref.read(splashDoneProvider)) return null;
       final user = auth.value;
       final onLogin = loc == '/login' || loc.startsWith('/login/');
       if (user == null) {
